@@ -47,7 +47,7 @@ Validation of such tools is important, particularly now that LLMs and AI models 
 
 Of 62 Registered Reports in psychology published from 2014--2018, 36 had data and analysis code, 31 could be run, and 21 reproduced all the main results ([Obels et al, 2020](https://doi.org/10.1177/2515245920918872))
 
-![](images/obels.png){alt-text="Flowchart of sample: starting from sampling frame of 188 paper, to 79 in psychology domain, to 62 in final data set, to 36 with data and code available, to 31 with runnable scripts, to 21 with reproducible results"}
+![](images/obels.png){.nostretch alt-text="Flowchart of sample: starting from sampling frame of 188 paper, to 79 in psychology domain, to 62 in final data set, to 36 with data and code available, to 31 with runnable scripts, to 21 with reproducible results"}
 
 ## Goals of Code Review
 
@@ -59,7 +59,7 @@ Of 62 Registered Reports in psychology published from 2014--2018, 36 had data an
 
 [Riot Science Club Talk on Code Review](https://psyteachr.github.io/posts/2022-11-21_riots-code-review.html)
 
-## Barriers to (Human) Code Review
+## Barriers to (Human) Code Review {.smaller}
 
 :::: columns
 ::: {.column width="33%"}
@@ -82,7 +82,7 @@ Of 62 Registered Reports in psychology published from 2014--2018, 36 had data an
 :::
 ::::
 
-![](images/xkcd-code-quality-1513.png)
+![](images/xkcd-code-quality-1513.png){.nostretch}
 
 
 ## Metacheck
@@ -164,7 +164,7 @@ We examine to what extent this information can be extracted automatically from a
 
 ## Repo Check
 
-![](images/data_sankey.png)
+![](images/data_sankey.png){.nostretch}
 
 ::: footer
 Preliminary findings from assessment of these papers in Metacheck.
@@ -178,7 +178,7 @@ Metacheck supports 250 unique repositories (121 Dataverse installations, 66 DSpa
 
 ## Code Check
 
-![](images/code_sankey.png)
+![](images/code_sankey.png){.nostretch}
 
 ::: footer
 Preliminary findings from assessment of these papers in Metacheck.
@@ -191,7 +191,7 @@ Errors are inevitable, so how do we discover and describe them?
 
 ## Is Code Archived?
 
-![](images/code_archived.png)
+![](images/code_archived.png){.nostretch}
 
 ::: footer
 Preliminary findings from assessment of these papers in Metacheck.
@@ -199,7 +199,7 @@ Preliminary findings from assessment of these papers in Metacheck.
 
 ## Is Code Downloadable?
 
-![](images/code_download.png)
+![](images/code_download.png){.nostretch}
 
 ::: footer
 Preliminary findings from assessment of these papers in Metacheck.
@@ -207,7 +207,7 @@ Preliminary findings from assessment of these papers in Metacheck.
 
 ## Does Code Have a README?
 
-![](images/code_readme.png)
+![](images/code_readme.png){.nostretch}
 
 ::: footer
 Preliminary findings from assessment of these papers in Metacheck.
