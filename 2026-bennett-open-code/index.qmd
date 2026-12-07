@@ -19,6 +19,8 @@ format:
     transition: none
     transition-speed: fast
     syntax-highlighting: zenburn
+bibliography: refs.bib
+nocite: '@*'
 ---
 
 ```{r, include = FALSE}
@@ -32,7 +34,11 @@ theme_set(theme_minimal(base_size = 17))
 set.seed(8675309)
 ```
 
-# Abstract
+# Abstract {.smaller}
+
+While scientific code is increasingly being shared, much of it contains errors or barriers to reproducibility. Human code review is costly in time and expertise, so automated tools can help ease some parts of this burden. We introduce Metacheck, a modular tool for automating the detection of practices in research papers and archives, and delivering targeted advice for authors and reviewers. 
+
+Validation of such tools is important, particularly now that LLMs and AI models allow researchers to create tools very easily without direct human involvement or testing. Validation allows users to compare the performance of multiple tools tackling the same task, as well as compare how a tool performs over time and across contexts. However, validation is trickier than you might first assume.
 
 [2026 Bennett Oxford Symposium on Open Code in Science ](https://www.bennett.ox.ac.uk/events/2026-bennett-institute-symposium/)
 
@@ -45,11 +51,11 @@ Of 62 Registered Reports in psychology published from 2014--2018, 36 had data an
 
 ## Goals of Code Review
 
--   Is the code legible and clear?
--   Is the analysis reproducible?
--   Are other outputs reproducible?
--   Does the code do what was intended?
--   Does the code follows best practices?
+- 🔍 Is the code legible and clear?
+- 🧮 Is the analysis reproducible?
+- 📊 Are other outputs reproducible?
+- ✅️ Does the code do what was intended?
+- 🏆 Does the code follows best practices?
 
 [Riot Science Club Talk on Code Review](https://psyteachr.github.io/posts/2022-11-21_riots-code-review.html)
 
@@ -79,12 +85,22 @@ Of 62 Registered Reports in psychology published from 2014--2018, 36 had data an
 ![](images/xkcd-code-quality-1513.png)
 
 
-## Metacheck 
+## Metacheck
 
+::: {style="font-size: 0.8em;"}
+Metacheck is an open source tool that screens scientific manuscripts and data repositories to identify potential issues or areas for improvement. It helps authors improve their reporting and data/code sharing, reviewers/editors automate time-consuming tasks, and metascientists assess adoption of best practices.
 
+- 📦 modular: anyone can write a module to detect a practice and give advice
+- 🤖 AI optional: most code is deterministic, with local LLMs used only to classify ambiguous text, opt-in always
+- ✅ transparency:  we commit to providing open validation for each module
+- [other values](https://www.scienceverse.org/metacheck/#our-values): include data privacy, accessibility, and no automated evaluation
 
+[Overview & Demo](https://scienceverse.org/talks/2026-demo-oslo/) or [Try it Out](https://metacheckserve.metacheck.src.surf-hosted.nl/)
+:::
 
-[Overview & Demo](https://scienceverse.org/talks/2026-demo-oslo/)
+::: {.notes}
+It is designed to guide researchers in adopting best practices. Inspired by practices in software development, where automated checks (e.g., CRAN checks for R packages) are used to identify issues before release, Metacheck screens scientific manuscripts to identify potential improvements. It can also process large numbers of papers, which can be useful for metascientific research, or to track the adoption of for example open science practices across all papers published at an institution.
+:::
 
 ## Example Modules
 
@@ -120,55 +136,167 @@ Flag absolute paths, files missing from repo, check reproducibility
 Check for open data, code, materials, COI and funding statements
 -->
 
+## Example Report
+
+[Repository of Checks on PsyArXiv Papers](https://lakens.github.io/psyarxiv_metacheck/)
+
+<iframe src="https://lakens.github.io/psyarxiv_metacheck/v2x3b_v4/" width="100%" height = 500></iframe>
+
+
+## Make It Searchable
+
+[Scienceverse Database ](https://www.scienceverse.org/scienceverse-database/) (This is a demo under development)
+
+<iframe src="https://www.scienceverse.org/scienceverse-database/" width="100%" height = 500></iframe>
+
+
+
+## Ground Truth
+
+Natalie Cooper and 145 participants of the 2-day BES Data and Code Hackathon Group manually coded 1861 papers published in the seven *British Ecological Society* (BES) journals between 2017 and 2024.
+
+Paper: -@cooper2026; Data: -@cooper2026zenodo
+
+
+::: {.notes}
+We examine to what extent this information can be extracted automatically from an article and its linked repositories. We used Metacheck, an open source tool that checks articles and repositories for best practices, to assess the same articles and compared the results with the manual coding. Agreement was 86% on whether data were available in a repository, 88% on whether code was archived, 96% on whether the data had a licence, and 73% on whether a README was present; where both found data or code, agreement on whether it could be downloaded was above 99%.
+:::
+
 ## Repo Check
 
 ![](images/data_sankey.png)
+
+::: footer
+Preliminary findings from assessment of these papers in Metacheck.
+:::
+
+::: {.notes}
+
+Metacheck supports 250 unique repositories (121 Dataverse installations, 66 DSpace 7 installations, 6 legacy DSpace 6 installations, 5 DataOne member nodes, and 41 Figshare-based hosts, plus 11 dedicated single-platform integrations), but this is only a subset of all repositories used in manuscripts.
+
+:::
 
 ## Code Check
 
 ![](images/code_sankey.png)
 
+::: footer
+Preliminary findings from assessment of these papers in Metacheck.
+:::
+
 # Validation
 
-## Is Data Available?
+Errors are inevitable, so how do we discover and describe them?
 
-![](images/data_availability.png)
 
-## What Archive?
-
-![](images/data_archive.png)
-
-## Is Data Downloadable?
-
-![](images/data_download.png)
-
-## Does Data have a DOI?
-
-![](images/data_doi.png)
-
-## Does Data Have a License?
-
-![](images/data_license.png)
-
-## Does Data Have a README?
-
-![](images/data_readme.png)
-
-## Is Code Available?
+## Is Code Archived?
 
 ![](images/code_archived.png)
 
-## What Archive?
-
-![](images/code_archive.png)
+::: footer
+Preliminary findings from assessment of these papers in Metacheck.
+:::
 
 ## Is Code Downloadable?
 
 ![](images/code_download.png)
 
+::: footer
+Preliminary findings from assessment of these papers in Metacheck.
+:::
+
 ## Does Code Have a README?
 
 ![](images/code_readme.png)
+
+::: footer
+Preliminary findings from assessment of these papers in Metacheck.
+:::
+
+## How to Communicate Validation Info?
+
+:::: columns
+::: {.column width="70%"}
+
+```{r}
+x <- data.frame(
+  Cooper = c("Yes", "No"), 
+  Yes = c(411L, 36L+5L), 
+  No = c(166L, 1056L+187L)
+) |>
+  dplyr::mutate(Total = Yes + No)
+
+# add totals
+v <- x |>
+  dplyr::add_row(Cooper = "Total", 
+                 Yes = sum(x$Yes), 
+                 No = sum(x$No), 
+                 Total = sum(x$Total)
+                 )
+```
+```{r}
+
+TN = v$No[[2]]
+TP = v$Yes[[1]]
+FN = v$No[[1]]
+FP = v$Yes[[2]]
+total = v$Total[[3]]
+hit_rate <- TP / (TP + FN)
+fa_rate  <- FP / (FP + TN)
+
+tibble(
+  metric = c("Accuracy", 
+             "True Positive Rate", 
+             "False Positive Rate", 
+             "False Negative Rate",
+             "True Negative Rate/Specificity", 
+             "Sensitivity", 
+             "d-prime"),
+  value = c(
+    accuracy = (TP + TN ) / total,
+    TPR = TP / (TP + FN),
+    FPR = FP / (FP + TN),
+    FNR = FN / (FN + TP),
+    TNR = TN / (TN + FP),
+    Sensitivity = 1 - (FP / (FP + TN)),
+    d = qnorm(hit_rate) - qnorm(fa_rate)
+  )
+) |>
+  mutate(value = sprintf("%.2f", value)) |>
+  knitr::kable()
+```
+
+
+
+:::
+::: {.column width="30%"}
+
+#### Code Archived
+
+![](images/narrow/code_archived.png)
+:::
+::::
+
+## So Much Nuance!
+
+- 🔡 More complex for non-boolean categorisation
+- 🧩 How to validate multi-part modules?
+- 🧠 What if ground truth is subjective?
+- 🔥 What should you optimise for? 
+- 🔄 When should the validation be re-run?
+- 📄 Separate validation for ingest and assessment?
+- 🗂️ How large should datasets be?
+- 🌍 How diverse should datasets be?
+
+
+## Conclusions
+
+- 🛠️ Automated tools can improve code sharing
+- ⚠️ These tools will *inevitably* have errors
+- ✅ Therefore, they must be validated
+- 🤯 Validation is very hard
+- 💬 Communicating validation is even harder
+- 💡 Therefore, we should create validation infrastructure
 
 
 ## Funding Acknowledgement
@@ -196,3 +324,5 @@ Or contact us at <https://www.scienceverse.org/metacheck/>
 
 <`r url`>
 
+
+## References

@@ -33,6 +33,7 @@ data_df <- side_by_side |>
   mutate(across(everything(), ~ replace_values(.x, 
                                                from = c("TRUE", "FALSE"), 
                                                to = c("Yes", "No")))) |>
+  mutate(mc_data_download = ifelse(mc_data_availability == "Yes" & mc_data_download == "NA", "Unsupported", mc_data_download)) |>
   mutate(mc_data_doi = mc_data_doi_recoded) |>
   select(-mc_data_doi_recoded) |>
   mutate(mc_data_archive = case_when(
@@ -50,7 +51,7 @@ data_df <- side_by_side |>
          value = sprintf("%s (%i)", value, n())) |>
   ungroup() |>
   pivot_wider() |>
-  make_long(availability, download, doi, license, README, archive)
+  make_long(availability, doi, download, license, README, archive)
 
 nodes <- unique(data_df$node)
 order <- case_when(
@@ -120,7 +121,7 @@ ggsave("images/data_sankey.png", width = 10, height = 5)
 # code progression
 
 ```{r}
-code_df <- side_by_side |>
+code_processed <- side_by_side |>
   select(article_id, code_used, starts_with("mc_code_")) |>
   mutate(mc_code_used = code_used) |>
   mutate(mc_code_README = mc_code_README_recoded) |>
@@ -142,7 +143,9 @@ code_df <- side_by_side |>
          name = gsub("mc_code_", "", name),
          value = sprintf("%s (%i)", value, n())) |>
   ungroup() |>
-  pivot_wider() |>
+  pivot_wider() 
+
+code_df <- code_processed |>
   make_long(used, archived, download, README, archive)
 
 nodes <- unique(code_df$node)
@@ -200,7 +203,7 @@ code_df |>
                    vjust = 0.5, hjust = 0) +
   scale_fill_manual(values = colours) +
   scale_x_discrete(position = "top",
-                   expand = expansion(add = c(0.3, 0.9))) +
+                   expand = expansion(add = c(0.3, 0.7))) +
   theme_sankey(base_size = 16) +
   labs(x = NULL) +
   theme(legend.position = "none", 
@@ -314,6 +317,13 @@ comp_figs <- function(title, bes_col, mc_col,
   figname <- tolower(title) |> gsub(" ", "_", x = _) |> paste0(".png")
   figpath <- file.path("images", figname)
   ggsave(figpath, width = 10, height = 5, plot = widefig)
+  
+  widefig <- fig +
+    scale_x_discrete(labels = c("Cooper", "Metacheck"),
+                     position = "top",
+                     expand = expansion(add = c(.5, .5)))
+  figpath <- file.path("images", "narrow", figname)
+  ggsave(figpath, width = 3, height = 5, plot = widefig)
   
   # return with different expansion & title
   fig  +
@@ -486,3 +496,16 @@ wrap_plots(codefigs, nrow = 1)
 ggsave("images/code_all.png", width = 12, height = 6)
 
 ```
+
+
+```{r}
+side_by_side |> names()
+
+count(side_by_side, code_archived, mc_code_archived) |>
+  pivot_wider(names_from = mc_code_archived, values_from = n) |>
+  rename(Cooper = 1, No = 2, Yes = 3) |>
+  select(Cooper, Yes, No) |>
+  arrange(desc(Cooper)) |>
+  dput()
+```
+

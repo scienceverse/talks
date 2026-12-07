@@ -34,8 +34,27 @@
       margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
       vertical-align: middle;
     }
-  </style>
-  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-762dbd6f3b532a898b50fda3d1c54026.css">
+    /* CSS for citations */
+    div.csl-bib-body { }
+    div.csl-entry {
+      clear: both;
+    }
+    .hanging-indent div.csl-entry {
+      margin-left:2em;
+      text-indent:-2em;
+    }
+    div.csl-left-margin {
+      min-width:2em;
+      float:left;
+    }
+    div.csl-right-inline {
+      margin-left:2em;
+      padding-left:1em;
+    }
+    div.csl-indent {
+      margin-left: 2em;
+    }  </style>
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-7574bb4872481d1cd56bcef98483592d.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -147,8 +166,10 @@
 
 </section>
 <section>
-<section id="abstract" class="title-slide slide level1 center">
+<section id="abstract" class="title-slide slide level1 smaller center">
 <h1>Abstract</h1>
+<p>While scientific code is increasingly being shared, much of it contains errors or barriers to reproducibility. Human code review is costly in time and expertise, so automated tools can help ease some parts of this burden. We introduce Metacheck, a modular tool for automating the detection of practices in research papers and archives, and delivering targeted advice for authors and reviewers.</p>
+<p>Validation of such tools is important, particularly now that LLMs and AI models allow researchers to create tools very easily without direct human involvement or testing. Validation allows users to compare the performance of multiple tools tackling the same task, as well as compare how a tool performs over time and across contexts. However, validation is trickier than you might first assume.</p>
 <p><a href="https://www.bennett.ox.ac.uk/events/2026-bennett-institute-symposium/">2026 Bennett Oxford Symposium on Open Code in Science</a></p>
 </section>
 <section id="scientific-code-reproducibility" class="slide level2">
@@ -159,11 +180,11 @@
 <section id="goals-of-code-review" class="slide level2">
 <h2>Goals of Code Review</h2>
 <ul>
-<li>Is the code legible and clear?</li>
-<li>Is the analysis reproducible?</li>
-<li>Are other outputs reproducible?</li>
-<li>Does the code do what was intended?</li>
-<li>Does the code follows best practices?</li>
+<li>🔍 Is the code legible and clear?</li>
+<li>🧮 Is the analysis reproducible?</li>
+<li>📊 Are other outputs reproducible?</li>
+<li>✅️ Does the code do what was intended?</li>
+<li>🏆 Does the code follows best practices?</li>
 </ul>
 <p><a href="https://psyteachr.github.io/posts/2022-11-21_riots-code-review.html">Riot Science Club Talk on Code Review</a></p>
 </section>
@@ -193,7 +214,29 @@
 <img data-src="images/xkcd-code-quality-1513.png" class="r-stretch"></section>
 <section id="metacheck" class="slide level2">
 <h2>Metacheck</h2>
-<p><a href="https://scienceverse.org/talks/2026-demo-oslo/">Overview &amp; Demo</a></p>
+<div style="font-size: 0.8em;">
+<p>Metacheck is an open source tool that screens scientific manuscripts and data repositories to identify potential issues or areas for improvement. It helps authors improve their reporting and data/code sharing, reviewers/editors automate time-consuming tasks, and metascientists assess adoption of best practices.</p>
+<ul>
+<li>📦 modular: anyone can write a module to detect a practice and give advice</li>
+<li>🤖 AI optional: most code is deterministic, with local LLMs used only to classify ambiguous text, opt-in always</li>
+<li>✅ transparency: we commit to providing open validation for each module</li>
+<li><a href="https://www.scienceverse.org/metacheck/#our-values">other values</a>: include data privacy, accessibility, and no automated evaluation</li>
+</ul>
+<p><a href="https://scienceverse.org/talks/2026-demo-oslo/">Overview &amp; Demo</a> or <a href="https://metacheckserve.metacheck.src.surf-hosted.nl/">Try it Out</a></p>
+</div>
+<aside class="notes">
+<p>It is designed to guide researchers in adopting best practices. Inspired by practices in software development, where automated checks (e.g., CRAN checks for R packages) are used to identify issues before release, Metacheck screens scientific manuscripts to identify potential improvements. It can also process large numbers of papers, which can be useful for metascientific research, or to track the adoption of for example open science practices across all papers published at an institution.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="example-modules" class="slide level2">
 <h2>Example Modules</h2>
@@ -240,64 +283,170 @@
 Check for open data, code, materials, COI and funding statements
 -->
 </section>
+<section id="example-report" class="slide level2">
+<h2>Example Report</h2>
+<p><a href="https://lakens.github.io/psyarxiv_metacheck/">Repository of Checks on PsyArXiv Papers</a></p>
+<iframe src="https://lakens.github.io/psyarxiv_metacheck/v2x3b_v4/" width="100%" height="500">
+</iframe>
+</section>
+<section id="make-it-searchable" class="slide level2">
+<h2>Make It Searchable</h2>
+<p><a href="https://www.scienceverse.org/scienceverse-database/">Scienceverse Database</a> (This is a demo under development)</p>
+<iframe src="https://www.scienceverse.org/scienceverse-database/" width="100%" height="500">
+</iframe>
+</section>
+<section id="ground-truth" class="slide level2">
+<h2>Ground Truth</h2>
+<p>Natalie Cooper and 145 participants of the 2-day BES Data and Code Hackathon Group manually coded 1861 papers published in the seven <em>British Ecological Society</em> (BES) journals between 2017 and 2024.</p>
+<p>Paper: <span class="citation" data-cites="cooper2026">(<a href="#/references" role="doc-biblioref" onclick="">2026b</a>)</span>; Data: <span class="citation" data-cites="cooper2026zenodo">(<a href="#/references" role="doc-biblioref" onclick="">2026a</a>)</span></p>
+<aside class="notes">
+<p>We examine to what extent this information can be extracted automatically from an article and its linked repositories. We used Metacheck, an open source tool that checks articles and repositories for best practices, to assess the same articles and compared the results with the manual coding. Agreement was 86% on whether data were available in a repository, 88% on whether code was archived, 96% on whether the data had a licence, and 73% on whether a README was present; where both found data or code, agreement on whether it could be downloaded was above 99%.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="repo-check-1" class="slide level2">
 <h2>Repo Check</h2>
 
-<img data-src="images/data_sankey.png" class="r-stretch"></section>
+<img data-src="images/data_sankey.png" class="r-stretch"><div class="footer">
+<p>Preliminary findings from assessment of these papers in Metacheck.</p>
+</div>
+<aside class="notes">
+<p>Metacheck supports 250 unique repositories (121 Dataverse installations, 66 DSpace 7 installations, 6 legacy DSpace 6 installations, 5 DataOne member nodes, and 41 Figshare-based hosts, plus 11 dedicated single-platform integrations), but this is only a subset of all repositories used in manuscripts.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="code-check-1" class="slide level2">
 <h2>Code Check</h2>
 
-<img data-src="images/code_sankey.png" class="r-stretch"></section></section>
+<img data-src="images/code_sankey.png" class="r-stretch"><div class="footer">
+<p>Preliminary findings from assessment of these papers in Metacheck.</p>
+</div>
+</section></section>
 <section>
 <section id="validation" class="title-slide slide level1 center">
 <h1>Validation</h1>
-
+<p>Errors are inevitable, so how do we discover and describe them?</p>
 </section>
-<section id="is-data-available" class="slide level2">
-<h2>Is Data Available?</h2>
+<section id="is-code-archived" class="slide level2">
+<h2>Is Code Archived?</h2>
 
-<img data-src="images/data_availability.png" class="r-stretch"></section>
-<section id="what-archive" class="slide level2">
-<h2>What Archive?</h2>
-
-<img data-src="images/data_archive.png" class="r-stretch"></section>
-<section id="is-data-downloadable" class="slide level2">
-<h2>Is Data Downloadable?</h2>
-
-<img data-src="images/data_download.png" class="r-stretch"></section>
-<section id="does-data-have-a-doi" class="slide level2">
-<h2>Does Data have a DOI?</h2>
-
-<img data-src="images/data_doi.png" class="r-stretch"></section>
-<section id="does-data-have-a-license" class="slide level2">
-<h2>Does Data Have a License?</h2>
-
-<img data-src="images/data_license.png" class="r-stretch"></section>
-<section id="does-data-have-a-readme" class="slide level2">
-<h2>Does Data Have a README?</h2>
-
-<img data-src="images/data_readme.png" class="r-stretch"></section>
-<section id="is-code-available" class="slide level2">
-<h2>Is Code Available?</h2>
-
-<img data-src="images/code_archived.png" class="r-stretch"></section>
-<section id="what-archive-1" class="slide level2">
-<h2>What Archive?</h2>
-
-<img data-src="images/code_archive.png" class="r-stretch"></section>
+<img data-src="images/code_archived.png" class="r-stretch"><div class="footer">
+<p>Preliminary findings from assessment of these papers in Metacheck.</p>
+</div>
+</section>
 <section id="is-code-downloadable" class="slide level2">
 <h2>Is Code Downloadable?</h2>
 
-<img data-src="images/code_download.png" class="r-stretch"></section>
+<img data-src="images/code_download.png" class="r-stretch"><div class="footer">
+<p>Preliminary findings from assessment of these papers in Metacheck.</p>
+</div>
+</section>
 <section id="does-code-have-a-readme" class="slide level2">
 <h2>Does Code Have a README?</h2>
 
-<img data-src="images/code_readme.png" class="r-stretch"></section>
+<img data-src="images/code_readme.png" class="r-stretch"><div class="footer">
+<p>Preliminary findings from assessment of these papers in Metacheck.</p>
+</div>
+</section>
+<section id="how-to-communicate-validation-info" class="slide level2">
+<h2>How to Communicate Validation Info?</h2>
+<div class="columns">
+<div class="column" style="width:70%;">
+<div class="cell">
+<div class="cell-output-display">
+<table class="caption-top">
+<thead>
+<tr class="header">
+<th style="text-align: left;">metric</th>
+<th style="text-align: left;">value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Accuracy</td>
+<td style="text-align: left;">0.89</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">True Positive Rate</td>
+<td style="text-align: left;">0.71</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">False Positive Rate</td>
+<td style="text-align: left;">0.03</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">False Negative Rate</td>
+<td style="text-align: left;">0.29</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">True Negative Rate/Specificity</td>
+<td style="text-align: left;">0.97</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Sensitivity</td>
+<td style="text-align: left;">0.97</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">d-prime</td>
+<td style="text-align: left;">2.41</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div><div class="column" style="width:30%;">
+<h4 id="code-archived">Code Archived</h4>
+<p><img data-src="images/narrow/code_archived.png"></p>
+</div></div>
+</section>
+<section id="so-much-nuance" class="slide level2">
+<h2>So Much Nuance!</h2>
+<ul>
+<li>🔡 More complex for non-boolean categorisation</li>
+<li>🧩 How to validate multi-part modules?</li>
+<li>🧠 What if ground truth is subjective?</li>
+<li>🔥 What should you optimise for?</li>
+<li>🔄 When should the validation be re-run?</li>
+<li>📄 Separate validation for ingest and assessment?</li>
+<li>🗂️ How large should datasets be?</li>
+<li>🌍 How diverse should datasets be?</li>
+</ul>
+</section>
+<section id="conclusions" class="slide level2">
+<h2>Conclusions</h2>
+<ul>
+<li>🛠️ Automated tools can improve code sharing</li>
+<li>⚠️ These tools will <em>inevitably</em> have errors</li>
+<li>✅ Therefore, they must be validated</li>
+<li>🤯 Validation is very hard</li>
+<li>💬 Communicating validation is even harder</li>
+<li>💡 Therefore, we should create validation infrastructure</li>
+</ul>
+</section>
 <section id="funding-acknowledgement" class="slide level2">
 <h2>Funding Acknowledgement</h2>
 <p>Metacheck is partly financed by the Dutch Research Council (NWO) via VICI grant VI.C.241.013 (Lakens), the Thematic Digital Competence Centre Social Sciences &amp; Humanities grant ICT.001.TDCC.018 (Bekker &amp; Lakens), and the Ammodo Science Award 2023 for the Social Sciences (Lakens)</p>
 <p><img data-src="images/nwo_logo.png" style="padding-right: 50px;" height="250"> <img data-src="images/tdcc_logo.png" style="padding-right: 50px;" height="250"> <img data-src="images/ammodo_logo.png" height="250"></p>
 </section></section>
+<section>
 <section id="thank-you" class="title-slide slide level1 center">
 <h1>Thank You!</h1>
 <div class="columns">
@@ -309,8 +458,22 @@ Check for open data, code, materials, COI and funding statements
 <p>Or contact us at <a href="https://www.scienceverse.org/metacheck/" class="uri">https://www.scienceverse.org/metacheck/</a></p>
 </div></div>
 <p><a href="https://scienceverse.org/talks/2026-bennett-open-code/" class="uri">https://scienceverse.org/talks/2026-bennett-open-code/</a></p>
-
 </section>
+<section id="references" class="slide level2 smaller scrollable">
+<h2>References</h2>
+
+<div id="refs" class="references csl-bib-body hanging-indent" role="list">
+<div id="ref-cooper2026zenodo" class="csl-entry" role="listitem">
+<span class="nocase">Cooper, Natalie, and the BES Data and Code Hackathon Group</span>. 2026a. <em>Data and Code for <span>MEE</span> Paper V1.0</em>. Zenodo. <a href="https://doi.org/10.5281/zenodo.19737911">https://doi.org/10.5281/zenodo.19737911</a>.
+</div>
+<div id="ref-cooper2026" class="csl-entry" role="listitem">
+<span class="nocase">Cooper, Natalie, and the BES Data and Code Hackathon Group</span>. 2026b. <span>“Data- and Code-Archiving in the <span>British</span> <span>Ecological</span> <span>Society</span> Journals: <span>Present</span> Status and Recommendations for Future Improvements.”</span> <em>Methods in Ecology and Evolution</em> 17: 1954–66. <a href="https://doi.org/10.1111/2041-210x.70338">https://doi.org/10.1111/2041-210x.70338</a>.
+</div>
+<div id="ref-metacheck-package" class="csl-entry" role="listitem">
+DeBruine, Lisa, Cristian Mesquida, Jakub Werner, and Daniel Lakens. 2026. <em>Metacheck: Check Research Outputs for Best Practices</em>. <a href="https://doi.org/10.5281/zenodo.20704754">https://doi.org/10.5281/zenodo.20704754</a>.
+</div>
+</div>
+</section></section>
     </div>
   <div class="quarto-auto-generated-content" style="display: none;">
 <p><img src="images/metacheck.png" class="slide-logo"></p>
