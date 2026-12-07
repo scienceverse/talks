@@ -6,8 +6,8 @@
 <script src="index_files/libs/quarto-html/tippy.umd.min.js"></script>
 <link href="index_files/libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="index_files/libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-f1a5c2bb43452cd3d80060817c0f5863.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
-  <meta name="generator" content="quarto-1.9.38">
+<link href="index_files/libs/quarto-html/quarto-syntax-highlighting-99131190c761fa326849492283a1b6ed.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+  <meta name="generator" content="quarto-1.10.19">
 
   <meta name="author" content="   https://scienceverse.org/talks/2026-bennett-open-code/">
   <title>Open Code Needs Open Checks</title>
@@ -20,10 +20,13 @@
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
     */
-    code{white-space: pre-wrap;}
     span.smallcaps{font-variant: small-caps;}
-    div.columns{display: flex; gap: min(4vw, 1.5em);}
-    div.column{flex: auto; overflow-x: auto;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
     div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
     ul.task-list{list-style: none;}
     ul.task-list li input[type="checkbox"] {
@@ -32,7 +35,7 @@
       vertical-align: middle;
     }
   </style>
-  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-8b15f9d852563d1b09b3d8e0fa2b2d0e.css">
+  <link rel="stylesheet" href="index_files/libs/revealjs/dist/theme/quarto-762dbd6f3b532a898b50fda3d1c54026.css">
   <link href="index_files/libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="index_files/libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -137,17 +140,164 @@
 <div class="quarto-title-author">
 <div class="quarto-title-author-name">
 <img data-src="images/scienceverse.png" height="300"> <img data-src="images/qrcode.svg" style="margin: 0 1em;" height="320"> <img data-src="images/metacheck.png" height="300"><br>
-<a href="https://scienceverse.org/talks/2026-bennett-open-code/">https://scienceverse.org/talks/2026-bennett-open-code/</a> 
+<a href="https://scienceverse.org/talks/2026-bennett-open-code/">https://scienceverse.org/talks/2026-bennett-open-code/</a>
 </div>
 </div>
 </div>
 
 </section>
+<section>
 <section id="abstract" class="title-slide slide level1 center">
 <h1>Abstract</h1>
 <p><a href="https://www.bennett.ox.ac.uk/events/2026-bennett-institute-symposium/">2026 Bennett Oxford Symposium on Open Code in Science</a></p>
 </section>
+<section id="scientific-code-reproducibility" class="slide level2">
+<h2>Scientific Code Reproducibility</h2>
+<p>Of 62 Registered Reports in psychology published from 2014–2018, 36 had data and analysis code, 31 could be run, and 21 reproduced all the main results (<a href="https://doi.org/10.1177/2515245920918872">Obels et al, 2020</a>)</p>
 
+<img data-src="images/obels.png" data-alt-text="Flowchart of sample: starting from sampling frame of 188 paper, to 79 in psychology domain, to 62 in final data set, to 36 with data and code available, to 31 with runnable scripts, to 21 with reproducible results" class="r-stretch"></section>
+<section id="goals-of-code-review" class="slide level2">
+<h2>Goals of Code Review</h2>
+<ul>
+<li>Is the code legible and clear?</li>
+<li>Is the analysis reproducible?</li>
+<li>Are other outputs reproducible?</li>
+<li>Does the code do what was intended?</li>
+<li>Does the code follows best practices?</li>
+</ul>
+<p><a href="https://psyteachr.github.io/posts/2022-11-21_riots-code-review.html">Riot Science Club Talk on Code Review</a></p>
+</section>
+<section id="barriers-to-human-code-review" class="slide level2">
+<h2>Barriers to (Human) Code Review</h2>
+<div class="columns">
+<div class="column" style="width:33%;">
+<h3 id="technical">Technical</h3>
+<ul>
+<li>Lack of skill</li>
+<li>No guide</li>
+</ul>
+</div><div class="column" style="width:33%;">
+<h3 id="incentive">Incentive</h3>
+<ul>
+<li>No time</li>
+<li>Not expected</li>
+</ul>
+</div><div class="column" style="width:33%;">
+<h3 id="social">Social</h3>
+<ul>
+<li>Expectations</li>
+<li>Fear of judgement</li>
+</ul>
+</div></div>
+
+<img data-src="images/xkcd-code-quality-1513.png" class="r-stretch"></section>
+<section id="metacheck" class="slide level2">
+<h2>Metacheck</h2>
+<p><a href="https://scienceverse.org/talks/2026-demo-oslo/">Overview &amp; Demo</a></p>
+</section>
+<section id="example-modules" class="slide level2">
+<h2>Example Modules</h2>
+<div class="module-grid quarto-layout-panel" data-layout-ncol="4">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>🚩</icon> Flag citations</strong></p>
+<p>Flag retracted or replicated papers, identify citation problems</p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>🧮</icon> Statcheck</strong></p>
+<p>Recompute &amp; verify <em>p</em>-values in t-tests and F-tests</p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>📐</icon> Effect size</strong></p>
+<p>Check for effect sizes &amp; recompute them</p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>✱</icon> P-values</strong></p>
+<p>Flag imprecise reporting and problematic interpretations</p>
+</div>
+</div>
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>📄</icon> Preregistration</strong></p>
+<p>Retrieve content, relabel templates into comparable format</p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>🔋</icon> Power</strong></p>
+<p>Check reported power analyses are complete</p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>📁</icon> Repo-check</strong></p>
+<p>Check repositories for a README &amp; more</p>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 25.0%;justify-content: flex-start;">
+<p><strong><icon>💻</icon> Code-check</strong></p>
+<p>Flag absolute paths, files missing from repo, check reproducibility</p>
+</div>
+</div>
+</div>
+<!--
+### <icon>🔓</icon> Open Practices
+Check for open data, code, materials, COI and funding statements
+-->
+</section>
+<section id="repo-check-1" class="slide level2">
+<h2>Repo Check</h2>
+
+<img data-src="images/data_sankey.png" class="r-stretch"></section>
+<section id="code-check-1" class="slide level2">
+<h2>Code Check</h2>
+
+<img data-src="images/code_sankey.png" class="r-stretch"></section></section>
+<section>
+<section id="validation" class="title-slide slide level1 center">
+<h1>Validation</h1>
+
+</section>
+<section id="is-data-available" class="slide level2">
+<h2>Is Data Available?</h2>
+
+<img data-src="images/data_availability.png" class="r-stretch"></section>
+<section id="what-archive" class="slide level2">
+<h2>What Archive?</h2>
+
+<img data-src="images/data_archive.png" class="r-stretch"></section>
+<section id="is-data-downloadable" class="slide level2">
+<h2>Is Data Downloadable?</h2>
+
+<img data-src="images/data_download.png" class="r-stretch"></section>
+<section id="does-data-have-a-doi" class="slide level2">
+<h2>Does Data have a DOI?</h2>
+
+<img data-src="images/data_doi.png" class="r-stretch"></section>
+<section id="does-data-have-a-license" class="slide level2">
+<h2>Does Data Have a License?</h2>
+
+<img data-src="images/data_license.png" class="r-stretch"></section>
+<section id="does-data-have-a-readme" class="slide level2">
+<h2>Does Data Have a README?</h2>
+
+<img data-src="images/data_readme.png" class="r-stretch"></section>
+<section id="is-code-available" class="slide level2">
+<h2>Is Code Available?</h2>
+
+<img data-src="images/code_archived.png" class="r-stretch"></section>
+<section id="what-archive-1" class="slide level2">
+<h2>What Archive?</h2>
+
+<img data-src="images/code_archive.png" class="r-stretch"></section>
+<section id="is-code-downloadable" class="slide level2">
+<h2>Is Code Downloadable?</h2>
+
+<img data-src="images/code_download.png" class="r-stretch"></section>
+<section id="does-code-have-a-readme" class="slide level2">
+<h2>Does Code Have a README?</h2>
+
+<img data-src="images/code_readme.png" class="r-stretch"></section>
+<section id="funding-acknowledgement" class="slide level2">
+<h2>Funding Acknowledgement</h2>
+<p>Metacheck is partly financed by the Dutch Research Council (NWO) via VICI grant VI.C.241.013 (Lakens), the Thematic Digital Competence Centre Social Sciences &amp; Humanities grant ICT.001.TDCC.018 (Bekker &amp; Lakens), and the Ammodo Science Award 2023 for the Social Sciences (Lakens)</p>
+<p><img data-src="images/nwo_logo.png" style="padding-right: 50px;" height="250"> <img data-src="images/tdcc_logo.png" style="padding-right: 50px;" height="250"> <img data-src="images/ammodo_logo.png" height="250"></p>
+</section></section>
 <section id="thank-you" class="title-slide slide level1 center">
 <h1>Thank You!</h1>
 <div class="columns">

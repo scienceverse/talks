@@ -37,6 +37,148 @@ set.seed(8675309)
 [2026 Bennett Oxford Symposium on Open Code in Science ](https://www.bennett.ox.ac.uk/events/2026-bennett-institute-symposium/)
 
 
+## Scientific Code Reproducibility
+
+Of 62 Registered Reports in psychology published from 2014--2018, 36 had data and analysis code, 31 could be run, and 21 reproduced all the main results ([Obels et al, 2020](https://doi.org/10.1177/2515245920918872))
+
+![](images/obels.png){alt-text="Flowchart of sample: starting from sampling frame of 188 paper, to 79 in psychology domain, to 62 in final data set, to 36 with data and code available, to 31 with runnable scripts, to 21 with reproducible results"}
+
+## Goals of Code Review
+
+-   Is the code legible and clear?
+-   Is the analysis reproducible?
+-   Are other outputs reproducible?
+-   Does the code do what was intended?
+-   Does the code follows best practices?
+
+[Riot Science Club Talk on Code Review](https://psyteachr.github.io/posts/2022-11-21_riots-code-review.html)
+
+## Barriers to (Human) Code Review
+
+:::: columns
+::: {.column width="33%"}
+### Technical
+
+-   Lack of skill
+-   No guide
+:::
+::: {.column width="33%"}
+### Incentive
+
+-   No time
+-   Not expected
+:::
+::: {.column width="33%"}
+### Social
+
+-   Expectations
+-   Fear of judgement
+:::
+::::
+
+![](images/xkcd-code-quality-1513.png)
+
+
+## Metacheck 
+
+
+
+
+[Overview & Demo](https://scienceverse.org/talks/2026-demo-oslo/)
+
+## Example Modules
+
+::: {.module-grid layout-ncol=4}
+### <icon>🚩</icon> Flag citations
+Flag retracted or replicated papers, identify citation problems
+
+### <icon>🧮</icon> Statcheck
+Recompute & verify *p*-values in t-tests and F-tests
+
+### <icon>📐</icon> Effect size
+Check for effect sizes & recompute them
+
+### <icon>✱</icon> P-values
+Flag imprecise reporting and problematic interpretations
+
+### <icon>📄</icon> Preregistration
+Retrieve content, relabel templates into comparable format
+
+### <icon>🔋</icon> Power
+Check reported power analyses are complete
+
+### <icon>📁</icon> Repo-check
+Check repositories for a README & more
+
+### <icon>💻</icon> Code-check
+Flag absolute paths, files missing from repo, check reproducibility
+
+:::
+
+<!--
+### <icon>🔓</icon> Open Practices
+Check for open data, code, materials, COI and funding statements
+-->
+
+## Repo Check
+
+![](images/data_sankey.png)
+
+## Code Check
+
+![](images/code_sankey.png)
+
+# Validation
+
+## Is Data Available?
+
+![](images/data_availability.png)
+
+## What Archive?
+
+![](images/data_archive.png)
+
+## Is Data Downloadable?
+
+![](images/data_download.png)
+
+## Does Data have a DOI?
+
+![](images/data_doi.png)
+
+## Does Data Have a License?
+
+![](images/data_license.png)
+
+## Does Data Have a README?
+
+![](images/data_readme.png)
+
+## Is Code Available?
+
+![](images/code_archived.png)
+
+## What Archive?
+
+![](images/code_archive.png)
+
+## Is Code Downloadable?
+
+![](images/code_download.png)
+
+## Does Code Have a README?
+
+![](images/code_readme.png)
+
+
+## Funding Acknowledgement
+
+Metacheck is partly financed by the Dutch Research Council (NWO) via VICI grant VI.C.241.013 (Lakens), the Thematic Digital Competence Centre Social Sciences & Humanities grant ICT.001.TDCC.018 (Bekker & Lakens), and the Ammodo Science Award 2023 for the Social Sciences (Lakens)
+
+![](images/nwo_logo.png){height="250px" style="padding-right: 50px;"}
+![](images/tdcc_logo.png){height="250px" style="padding-right: 50px;"}
+![](images/ammodo_logo.png){height="250px"}
+
 # Thank You! {.center}
 
 :::: {.columns}
@@ -53,3 +195,4 @@ Or contact us at <https://www.scienceverse.org/metacheck/>
 ::::
 
 <`r url`>
+
