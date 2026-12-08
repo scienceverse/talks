@@ -170,12 +170,6 @@ We examine to what extent this information can be extracted automatically from a
 Preliminary findings from assessment of these papers in Metacheck.
 :::
 
-::: {.notes}
-
-Metacheck supports 250 unique repositories (121 Dataverse installations, 66 DSpace 7 installations, 6 legacy DSpace 6 installations, 5 DataOne member nodes, and 41 Figshare-based hosts, plus 11 dedicated single-platform integrations), but this is only a subset of all repositories used in manuscripts.
-
-:::
-
 ## Code Check
 
 ![](images/code_sankey.png){.nostretch}
@@ -188,16 +182,9 @@ Preliminary findings from assessment of these papers in Metacheck.
 
 Errors are inevitable, so how do we discover and describe them?
 
-
-## Is Code Archived?
-
-![](images/code_archived.png){.nostretch}
-
-::: footer
-Preliminary findings from assessment of these papers in Metacheck.
-:::
-
 ## Is Code Downloadable?
+
+Metacheck supports 250 unique repositories, but not all (yet)
 
 ![](images/code_download.png){.nostretch}
 
@@ -205,7 +192,15 @@ Preliminary findings from assessment of these papers in Metacheck.
 Preliminary findings from assessment of these papers in Metacheck.
 :::
 
+::: {.notes}
+
+Metacheck supports 250 unique repositories (121 Dataverse installations, 66 DSpace 7 installations, 6 legacy DSpace 6 installations, 5 DataOne member nodes, and 41 Figshare-based hosts, plus 11 dedicated single-platform integrations), but this is only a subset of all repositories used in manuscripts.
+
+:::
+
 ## Does Code Have a README?
+
+Most differences due to definitions of a README
 
 ![](images/code_readme.png){.nostretch}
 
@@ -291,6 +286,7 @@ tibble(
 
 ## Conclusions
 
+- 🙏 Code is most useful when it is FAIR
 - 🛠️ Automated tools can improve code sharing
 - ⚠️ These tools will *inevitably* have errors
 - ✅ Therefore, they must be validated
