@@ -1,0 +1,199 @@
+/*-- scss:defaults --*/
+
+// Layout and colours of the metacheck web app on SURF Research Cloud
+// (https://metacheckserve.metacheck.src.surf-hosted.nl): metacheck's logo
+// green, a light grey page, cards with a green top border, and Cabin.
+
+@import url('https://fonts.googleapis.com/css2?family=Cabin:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+$mc-green: #2F6F1C;
+$mc-green-dark: #1E4A10;
+$mc-green-light: #59935B;
+$mc-green-tint: #E3ECDF;
+$mc-bg: #E9E8E5;
+$mc-card: #F4F3F1;
+$mc-line: #CFCDC8;
+$mc-text: #262624;
+$mc-muted: #5E5C58;
+
+$body-bg: $mc-bg;
+$body-color: $mc-text;
+$link-color: $mc-green;
+
+$font-family-sans-serif: "Cabin", "Gill Sans", "Gill Sans MT", "Segoe UI", sans-serif;
+$presentation-heading-font: $font-family-sans-serif;
+$presentation-font-size-root: 40px;
+$presentation-line-height: 1.45;
+$presentation-heading-color: $mc-text;
+$presentation-heading-font-weight: 700;
+
+$code-block-bg: #FAFAF8;
+$code-block-border-color: $mc-line;
+
+/*-- scss:rules --*/
+
+.reveal .slides section {
+  text-align: left;
+}
+
+.reveal .slides section.center,
+.reveal .slides section[data-layout="center"] {
+  text-align: center;
+}
+
+.reveal h1, .reveal h2, .reveal h3 {
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+
+.reveal h1 {
+  font-size: 1.8em;
+}
+
+// slide titles: like the app's subtitle, underlined with a thin green rule
+.reveal h2 {
+  font-size: 1.3em;
+  border-bottom: 1px solid $mc-green;
+  padding-bottom: 0.25em;
+  margin-bottom: 0.6em;
+}
+
+// title slide: centred masthead, the logo above the title (set in the YAML)
+.reveal #title-slide {
+  text-align: center;
+}
+
+.reveal #title-slide .title {
+  font-size: 1.9em;
+  margin-top: 1.6em;
+}
+
+.reveal #title-slide .subtitle {
+  color: $mc-muted;
+  font-weight: 500;
+  border-bottom: 1px solid $mc-green;
+  padding-bottom: 0.4em;
+  display: inline-block;
+}
+
+.reveal #title-slide .quarto-title-author-name,
+.reveal #title-slide .date {
+  color: $mc-muted;
+}
+
+// section dividers
+.reveal .slides section.title-slide h1 {
+  color: $mc-green-dark;
+}
+
+.reveal .slide-logo {
+  max-height: 46px !important;
+  opacity: 0.9;
+}
+
+// callouts: the app's cards
+.reveal .callout {
+  background: $mc-card;
+  border: 1px solid $mc-line;
+  border-top: 3px solid $mc-green;
+  border-radius: 4px;
+  padding: 0.5em 0.9em;
+}
+
+.reveal .callout.green {
+  background: $mc-green-tint;
+  border-color: $mc-green-light;
+  border-top-color: $mc-green;
+}
+
+.reveal .callout.left {
+  text-align: left;
+}
+
+.reveal .module-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.6em;
+  margin-top: 0.5em;
+}
+
+.reveal .module-card {
+  background: $mc-card;
+  border: 1px solid $mc-line;
+  border-top: 3px solid $mc-green;
+  border-radius: 4px;
+  padding: 0.55em 0.7em;
+  line-height: 1.3;
+  text-align: left;
+}
+
+.reveal .module-card .icon {
+  font-size: 1.5em;
+  display: block;
+  margin-bottom: 0.15em;
+}
+
+.reveal .module-card.fragment.visible {
+  box-shadow: 0 4px 14px rgba(47, 111, 28, 0.2);
+}
+
+.reveal .big-number {
+  font-size: 2.6em;
+  font-weight: 700;
+  color: $mc-green;
+  line-height: 1;
+}
+
+.reveal .step-arrow {
+  font-size: 1.4em;
+  color: $mc-green;
+  font-weight: 700;
+}
+
+.reveal blockquote {
+  border-left: 3px solid $mc-green;
+  font-style: italic;
+  box-shadow: none;
+  background: $mc-card;
+  padding: 0.4em 0.8em;
+  width: 90%;
+}
+
+.reveal a {
+  color: $mc-green;
+}
+
+.reveal a:hover {
+  color: $mc-green-dark;
+}
+
+.reveal pre {
+  box-shadow: none;
+  font-size: 0.7em;
+  line-height: 1.3;
+}
+
+.reveal pre code {
+  background: $code-block-bg;
+  border: 1px solid $code-block-border-color;
+  border-radius: 4px;
+  padding: 0.6em 0.8em;
+  max-height: 520px;
+}
+
+.reveal code {
+  font-family: "Cascadia Mono", Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 1em;
+  font-variant-ligatures: none;
+}
+
+// inline code (also in headings) in the dark green, not Quarto's purple
+.reveal :not(pre) > code {
+  color: $mc-green-dark;
+  background: transparent;
+}
+
+// R output: lighter than the code itself
+.reveal div.cell-output pre code {
+  background: #FFFFFF;
+}

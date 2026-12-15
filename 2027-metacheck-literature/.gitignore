@@ -1,0 +1,8 @@
+.quarto/
+.Rproj.user/
+.Rhistory
+.DS_Store
+.metacheck_llm_cache/
+*_cache/
+*.xlsx
+*.jsonl.gz
