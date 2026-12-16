@@ -69,7 +69,7 @@ Metacheck is partly financed by the Dutch Research Council (NWO) via VICI grant 
 Everything in these slides, plus exercises with solutions, is in the **workshop notebook**:
 
 ::: {.callout .left}
-<https://www.scienceverse.org/talks/2027-metacheck-literature/>
+<https://www.scienceverse.org/talks/PMGS-2026/>
 :::
 
 ::: {.fragment .fade-up}
@@ -749,7 +749,7 @@ create checks useful for your field
 ::::
 
 ::: {.fragment .fade-up}
-- Workshop notebook: <https://www.scienceverse.org/talks/2027-metacheck-literature/>
+- Workshop notebook: <https://www.scienceverse.org/talks/PMGS-2026/>
 - Metacheck: <https://scienceverse.github.io/metacheck/>
 - The Scienceverse Database: <https://www.scienceverse.org/scienceverse-database/>
 - No R? <https://metacheckserve.metacheck.src.surf-hosted.nl>
