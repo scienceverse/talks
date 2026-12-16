@@ -408,6 +408,26 @@ search_text(paper, answer$quote, fixed = TRUE,
 Validating LLM output by hand is quick when you can read the source. Twenty took part, and one further participant dropped out, so 21 were recruited. No match? Then the LLM did not quote the paper word for word. Ask people to try it on a paper from their own corpus. LLM use in metacheck is always optional, limited by llm_max_calls(), and can run locally (e.g., with Ollama).
 :::
 
+## Exercise 3 {background-color="#E3ECDF"}
+
+Ask an LLM your own question about **10 papers**:
+
+```r
+llm_max_tokens(4000)  # room for long answers
+texts <- sapply(papers[1:10], \(p)
+  paste(paper_table(p, "text")$text, collapse = " "))
+answers <- llm(texts, "Your question about this paper")
+answers$answer
+```
+
+::: {.fragment .fade-up}
+You can also use a **local model** in Ollama, e.g. `llm_model("ollama/llama3.2")`, or **your university's LLM**.
+:::
+
+::: {.notes}
+Ten full papers take about 40 seconds with Groq. Without llm_max_tokens(4000), some answers come back empty because the model runs out of tokens while reasoning. A university LLM with an OpenAI-compatible endpoint works with llm_model("vllm/<model>") and options(metacheck.llm.vllm.base_url = "<endpoint>/v1").
+:::
+
 # Part 3: Extracting information {background-color="#E3ECDF"}
 
 ## Every statistical test
