@@ -589,23 +589,40 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <span id="cb38-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">search_text</span>(my_papers, <span class="st">"your search term"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <p>Replace <code>plosone</code> with: <code>collabra</code>, <code>metapsych</code>, <code>joc</code>, <code>elife</code>, <code>frontiers</code>, <code>plosmed</code>, <code>bmcmed</code> or <code>natcomm</code>.</p>
 </section>
-<section id="send-a-whole-paper-to-an-llm" class="slide level2">
-<h2>Send a whole paper to an LLM</h2>
+<section id="send-the-method-section-to-an-llm" class="slide level2">
+<h2>Send the Method section to an LLM</h2>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># uses Groq, via GROQ_API_KEY</span></span>
 <span id="cb39-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span>
 <span id="cb39-3"><a href="" aria-hidden="true" tabindex="-1"></a>paper <span class="ot">&lt;-</span> papers[[<span class="dv">1</span>]]</span>
-<span id="cb39-4"><a href="" aria-hidden="true" tabindex="-1"></a>all_text <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">paper_table</span>(paper, <span class="st">"text"</span>)<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">" "</span>)</span>
-<span id="cb39-5"><a href="" aria-hidden="true" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
-<span id="cb39-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">type_integer</span>(<span class="st">"Number of participants"</span>),</span>
-<span id="cb39-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">quote =</span> <span class="fu">type_string</span>(<span class="st">"Direct quote of the sentence reporting it"</span>)</span>
-<span id="cb39-8"><a href="" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb39-9"><a href="" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> <span class="fu">llm</span>(all_text, <span class="st">"How many participants took part?"</span>,</span>
-<span id="cb39-10"><a href="" aria-hidden="true" tabindex="-1"></a>              <span class="at">type =</span> spec)</span>
-<span id="cb39-11"><a href="" aria-hidden="true" tabindex="-1"></a>answer<span class="sc">$</span>n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb39-4"><a href="" aria-hidden="true" tabindex="-1"></a>method <span class="ot">&lt;-</span> <span class="fu">search_text</span>(paper, <span class="at">return =</span> <span class="st">"section"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb39-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">"method"</span>)</span>
+<span id="cb39-6"><a href="" aria-hidden="true" tabindex="-1"></a>method_text <span class="ot">&lt;-</span> <span class="fu">paste</span>(method<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">" "</span>)</span>
+<span id="cb39-7"><a href="" aria-hidden="true" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
+<span id="cb39-8"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">type_integer</span>(<span class="st">"Number of participants"</span>),</span>
+<span id="cb39-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">quote =</span> <span class="fu">type_string</span>(<span class="st">"Direct quote of the sentence reporting it"</span>)</span>
+<span id="cb39-10"><a href="" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb39-11"><a href="" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> <span class="fu">llm</span>(method_text, <span class="st">"How many participants took part?"</span>,</span>
+<span id="cb39-12"><a href="" aria-hidden="true" tabindex="-1"></a>              <span class="at">type =</span> spec)</span>
+<span id="cb39-13"><a href="" aria-hidden="true" tabindex="-1"></a>answer<span class="sc">$</span>n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 20</code></pre>
 </div>
+</div>
+</section>
+<section id="why-not-the-whole-paper" class="slide level2">
+<h2>Why not the whole paper?</h2>
+<div class="left">
+<div class="callout callout-none no-icon callout-style-simple">
+<div class="callout-body">
+<div class="callout-content">
+<p>A free Groq key allows <strong>8,000 tokens per minute</strong>. A Method section is about 3,000 tokens, but a whole paper is about 13,000.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="fragment fade-up">
+<p>To send whole papers, use a paid key, a <strong>local model</strong> in Ollama, or <strong>your university’s LLM</strong>.</p>
 </div>
 </section>
 <section id="validate-read-the-quote-in-its-paragraph" class="slide level2">
@@ -637,17 +654,19 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 </section>
 <section id="exercise-3" class="slide level2" data-background-color="#E3ECDF">
 <h2>Exercise 3</h2>
-<p>Ask an LLM your own question about <strong>10 papers</strong>:</p>
-<div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_max_tokens</span>(<span class="dv">4000</span>)  <span class="co"># room for long answers</span></span>
-<span id="cb45-2"><a href="" aria-hidden="true" tabindex="-1"></a>texts <span class="ot">&lt;-</span> <span class="fu">sapply</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">10</span>], \(p)</span>
-<span id="cb45-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste</span>(<span class="fu">paper_table</span>(p, <span class="st">"text"</span>)<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">" "</span>))</span>
-<span id="cb45-4"><a href="" aria-hidden="true" tabindex="-1"></a>answers <span class="ot">&lt;-</span> <span class="fu">llm</span>(texts, <span class="st">"Your question about this paper"</span>)</span>
-<span id="cb45-5"><a href="" aria-hidden="true" tabindex="-1"></a>answers<span class="sc">$</span>answer</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Ask an LLM your own question about the Method sections of <strong>3 papers</strong>:</p>
+<div class="sourceCode" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-hidden="true" tabindex="-1"></a>texts <span class="ot">&lt;-</span> <span class="fu">sapply</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], \(p) {</span>
+<span id="cb45-2"><a href="" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">search_text</span>(p, <span class="at">return =</span> <span class="st">"section"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb45-3"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">"method"</span>)</span>
+<span id="cb45-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste</span>(method<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">" "</span>)</span>
+<span id="cb45-5"><a href="" aria-hidden="true" tabindex="-1"></a>})</span>
+<span id="cb45-6"><a href="" aria-hidden="true" tabindex="-1"></a>answers <span class="ot">&lt;-</span> <span class="fu">llm</span>(texts, <span class="st">"Your question about this paper"</span>)</span>
+<span id="cb45-7"><a href="" aria-hidden="true" tabindex="-1"></a>answers<span class="sc">$</span>answer</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment fade-up">
-<p>You can also use a <strong>local model</strong> in Ollama, e.g.&nbsp;<code>llm_model("ollama/llama3.2")</code>, or <strong>your university’s LLM</strong>.</p>
+<p>For more papers, use a <strong>local model</strong> in Ollama, e.g.&nbsp;<code>llm_model("ollama/llama3.2")</code>, or <strong>your university’s LLM</strong>.</p>
 </div>
 <aside class="notes">
-<p>Ten full papers take about 40 seconds with Groq. Without llm_max_tokens(4000), some answers come back empty because the model runs out of tokens while reasoning. A university LLM with an OpenAI-compatible endpoint works with llm_model(“vllm/<model>”) and options(metacheck.llm.vllm.base_url = “<endpoint>/v1”).</endpoint></model></p>
+<p>Three Method sections take about 7 seconds with Groq. Together they are close to the free limit of 8,000 tokens per minute: if people get HTTP 429, they wait a minute and run it again. HTTP 413 means a single text is too large. A university LLM with an OpenAI-compatible endpoint works with llm_model(“vllm/<model>”) and options(metacheck.llm.vllm.base_url = “<endpoint>/v1”).</endpoint></model></p>
 <style type="text/css">
         span.MJX_Assistive_MathML {
           position:absolute!important;

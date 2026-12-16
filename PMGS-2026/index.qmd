@@ -380,24 +380,32 @@ search_text(my_papers, "your search term")
 Replace `plosone` with one of: `collabra`, `metapsych`, `joc`, `elife`, `frontiers`, `plosmed`, `bmcmed` or `natcomm`. `papers_available()` lists all corpora.
 :::
 
-### Send a whole paper to an LLM
+### Send the Method section to an LLM
 
-You can also send the full text of a paper to an LLM, and ask a general question about it. We ask for two things: the answer (`n`), and a direct quote of the sentence in the paper that reports it (`quote`). The quote lets us check the answer.
+You can also send a larger part of a paper to an LLM, and ask a general question about it. Here we send the Method section. `search_text()` with `return = "section"` returns every section, with its type, so we keep the Method sections and paste them together. We ask for two things: the answer (`n`), and a direct quote of the sentence in the paper that reports it (`quote`). The quote lets us check the answer.
 
 ```{r}
-#| label: llm-whole-paper
+#| label: llm-method-section
 #| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
 llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
 library(ellmer)
 paper <- papers[[1]]
-all_text <- paste(paper_table(paper, "text")$text, collapse = " ")
+method <- search_text(paper, return = "section") |>
+  filter(section_type == "method")
+method_text <- paste(method$text, collapse = " ")
 spec <- type_object(
   n = type_integer("Number of participants"),
   quote = type_string("Direct quote of the sentence reporting it")
 )
-answer <- llm(all_text, "How many participants took part?", type = spec)
+answer <- llm(method_text, "How many participants took part?", type = spec)
 answer$n
 ```
+
+::: {.callout-important}
+## Why not the whole paper?
+
+A free Groq key allows **8,000 tokens per minute**. A Method section is about 3,000 tokens, but a whole paper is about 13,000. If you send a whole paper, you get the error `HTTP 413 Payload Too Large`. To send whole papers, use a paid key, a local model in [Ollama](https://ollama.com), or your university's LLM (see below).
+:::
 
 ### Validate: read the quote in its paragraph
 
@@ -412,6 +420,24 @@ search_text(paper, answer$quote, fixed = TRUE,
 ```
 
 The paragraph shows that 20 people took part, and that *one further* participant dropped out, so 21 were recruited. Validating LLM output by hand is quick when you can read the source. If the search finds nothing, the LLM did not quote the paper word for word. Try it on a paper from your own corpus.
+
+### Ask your own question about several papers
+
+`llm()` also takes several texts at once, and returns one answer per text. Here we ask a question about the Method sections of three papers:
+
+```{r}
+#| label: llm-own-question
+#| eval: false
+texts <- sapply(papers[1:3], \(p) {
+  method <- search_text(p, return = "section") |>
+    filter(section_type == "method")
+  paste(method$text, collapse = " ")
+})
+answers <- llm(texts, "Your question about this paper")
+answers$answer
+```
+
+Three Method sections are close to the free limit of 8,000 tokens per minute. If you get `HTTP 429 Too Many Requests`, wait a minute and run it again. For more papers, use a local model in Ollama, for example `llm_model("ollama/llama3.2")`, or your university's LLM. A university LLM with an OpenAI-compatible endpoint works with `llm_model("vllm/<model>")` and `options(metacheck.llm.vllm.base_url = "<endpoint>/v1")`.
 
 ## Extracting structured information
 

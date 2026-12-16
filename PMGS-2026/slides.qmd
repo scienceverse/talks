@@ -378,23 +378,35 @@ search_text(my_papers, "your search term")
 
 Replace `plosone` with: `collabra`, `metapsych`, `joc`, `elife`, `frontiers`, `plosmed`, `bmcmed` or `natcomm`.
 
-## Send a whole paper to an LLM
+## Send the Method section to an LLM
 
 ```{r}
-#| label: llm-whole-paper
+#| label: llm-method-section
 #| eval: !expr has_llm_key
 llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
 library(ellmer)
 paper <- papers[[1]]
-all_text <- paste(paper_table(paper, "text")$text, collapse = " ")
+method <- search_text(paper, return = "section") |>
+  filter(section_type == "method")
+method_text <- paste(method$text, collapse = " ")
 spec <- type_object(
   n = type_integer("Number of participants"),
   quote = type_string("Direct quote of the sentence reporting it")
 )
-answer <- llm(all_text, "How many participants took part?",
+answer <- llm(method_text, "How many participants took part?",
               type = spec)
 answer$n
 ```
+
+## Why not the whole paper?
+
+::: {.callout .left}
+A free Groq key allows **8,000 tokens per minute**. A Method section is about 3,000 tokens, but a whole paper is about 13,000.
+:::
+
+::: {.fragment .fade-up}
+To send whole papers, use a paid key, a **local model** in Ollama, or **your university's LLM**.
+:::
 
 ## Validate: read the quote in its paragraph
 
@@ -412,22 +424,24 @@ Validating LLM output by hand is quick when you can read the source. Twenty took
 
 ## Exercise 3 {background-color="#E3ECDF"}
 
-Ask an LLM your own question about **10 papers**:
+Ask an LLM your own question about the Method sections of **3 papers**:
 
 ```r
-llm_max_tokens(4000)  # room for long answers
-texts <- sapply(papers[1:10], \(p)
-  paste(paper_table(p, "text")$text, collapse = " "))
+texts <- sapply(papers[1:3], \(p) {
+  method <- search_text(p, return = "section") |>
+    filter(section_type == "method")
+  paste(method$text, collapse = " ")
+})
 answers <- llm(texts, "Your question about this paper")
 answers$answer
 ```
 
 ::: {.fragment .fade-up}
-You can also use a **local model** in Ollama, e.g. `llm_model("ollama/llama3.2")`, or **your university's LLM**.
+For more papers, use a **local model** in Ollama, e.g. `llm_model("ollama/llama3.2")`, or **your university's LLM**.
 :::
 
 ::: {.notes}
-Ten full papers take about 40 seconds with Groq. Without llm_max_tokens(4000), some answers come back empty because the model runs out of tokens while reasoning. A university LLM with an OpenAI-compatible endpoint works with llm_model("vllm/<model>") and options(metacheck.llm.vllm.base_url = "<endpoint>/v1").
+Three Method sections take about 7 seconds with Groq. Together they are close to the free limit of 8,000 tokens per minute: if people get HTTP 429, they wait a minute and run it again. HTTP 413 means a single text is too large. A university LLM with an OpenAI-compatible endpoint works with llm_model("vllm/<model>") and options(metacheck.llm.vllm.base_url = "<endpoint>/v1").
 :::
 
 # Part 3: Extracting information {background-color="#E3ECDF"}
