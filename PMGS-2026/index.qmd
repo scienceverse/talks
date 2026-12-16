@@ -72,6 +72,7 @@ library(metacheck)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
+library(ellmer)
 ```
 
 Some functions query online services such as OpenAlex and Crossref. These services ask you to identify yourself with an email address:
@@ -388,7 +389,6 @@ You can also send a larger part of a paper to an LLM, and ask a general question
 #| label: llm-method-section
 #| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
 llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
-library(ellmer)
 paper <- papers[[1]]
 method <- search_text(paper, return = "section") |>
   filter(section_type == "method")
@@ -423,21 +423,21 @@ The paragraph shows that 20 people took part, and that *one further* participant
 
 ### Ask your own question about several papers
 
-`llm()` also takes several texts at once, and returns one answer per text. Here we ask a question about the Method sections of three papers:
+`llm()` also takes several texts at once, and returns one answer per text. Here we ask which statistical test was used, based on the Results sections of three papers:
 
 ```{r}
 #| label: llm-own-question
 #| eval: false
 texts <- sapply(papers[1:3], \(p) {
-  method <- search_text(p, return = "section") |>
-    filter(section_type == "method")
-  paste(method$text, collapse = " ")
+  results <- search_text(p, return = "section") |>
+    filter(section_type == "results")
+  paste(results$text, collapse = " ")
 })
-answers <- llm(texts, "Your question about this paper")
+answers <- llm(texts, "Which statistical test was used?")
 answers$answer
 ```
 
-Three Method sections are close to the free limit of 8,000 tokens per minute. If you get `HTTP 429 Too Many Requests`, wait a minute and run it again. For more papers, use a local model in Ollama, for example `llm_model("ollama/llama3.2")`, or your university's LLM. A university LLM with an OpenAI-compatible endpoint works with `llm_model("vllm/<model>")` and `options(metacheck.llm.vllm.base_url = "<endpoint>/v1")`.
+Check the answers against the papers: a paper often reports more than one kind of test, and the LLM may name only one. Then change the section and the question to your own. Three Results sections are close to the free limit of 8,000 tokens per minute. If you get `HTTP 429 Too Many Requests`, wait a minute and run it again. For more papers, use a local model in Ollama, for example `llm_model("ollama/llama3.2")`, or your university's LLM. A university LLM with an OpenAI-compatible endpoint works with `llm_model("vllm/<model>")` and `options(metacheck.llm.vllm.base_url = "<endpoint>/v1")`.
 
 ## Extracting structured information
 
@@ -445,11 +445,11 @@ Some information follows such a fixed format that metacheck can extract it into 
 
 ### Statistical tests
 
-`stats()` finds every test reported in APA style (*t*, *F*, χ², *r*, *z*, ...). It extracts the test statistic, degrees of freedom and reported *p*-value, and recomputes the *p*-value (using [statcheck](https://michelenuijten.shinyapps.io/statcheck-web/)). Extracting all tests from 270 papers takes a while, so we use the first 50:
+`stats()` finds every test reported in APA style (*t*, *F*, χ², *r*, *z*, ...). It extracts the test statistic, degrees of freedom and reported *p*-value, and recomputes the *p*-value (using [statcheck](https://michelenuijten.shinyapps.io/statcheck-web/)). Extracting all tests from 270 papers takes a while, so we use the first 5:
 
 ```{r}
 #| label: statistical-tests
-tests <- stats(papers[1:50])
+tests <- stats(papers[1:5])
 nrow(tests)
 
 tests |>
@@ -476,7 +476,7 @@ ls_tests$expanded
 ::: {.callout-note icon="false"}
 ### Exercise 4
 
-a. Which paper in the first 50 reports the most statistical tests?
+a. Which paper in the first 5 reports the most statistical tests?
 b. Which tests in the SWLS papers are about *relationship* satisfaction?
 :::
 

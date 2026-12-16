@@ -39,6 +39,7 @@ library(metacheck)
 library(dplyr)
 library(tidyr)
 library(ggplot2)
+library(ellmer)
 theme_set(
   theme_minimal(base_size = 20, base_family = "sans") +
     theme(plot.background = element_rect(fill = "#E9E8E5", colour = NA))
@@ -82,6 +83,7 @@ install.packages("metacheck",
 install.packages("dplyr")
 library(metacheck)
 library(dplyr)
+library(ellmer)
 ```
 :::
 
@@ -384,7 +386,6 @@ Replace `plosone` with: `collabra`, `metapsych`, `joc`, `elife`, `frontiers`, `p
 #| label: llm-method-section
 #| eval: !expr has_llm_key
 llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
-library(ellmer)
 paper <- papers[[1]]
 method <- search_text(paper, return = "section") |>
   filter(section_type == "method")
@@ -424,15 +425,15 @@ Validating LLM output by hand is quick when you can read the source. Twenty took
 
 ## Exercise 3 {background-color="#E3ECDF"}
 
-Ask an LLM your own question about the Method sections of **3 papers**:
+Ask an LLM a question about the Results sections of **3 papers**:
 
 ```r
 texts <- sapply(papers[1:3], \(p) {
-  method <- search_text(p, return = "section") |>
-    filter(section_type == "method")
-  paste(method$text, collapse = " ")
+  results <- search_text(p, return = "section") |>
+    filter(section_type == "results")
+  paste(results$text, collapse = " ")
 })
-answers <- llm(texts, "Your question about this paper")
+answers <- llm(texts, "Which statistical test was used?")
 answers$answer
 ```
 
@@ -441,7 +442,7 @@ For more papers, use a **local model** in Ollama, e.g. `llm_model("ollama/llama3
 :::
 
 ::: {.notes}
-Three Method sections take about 7 seconds with Groq. Together they are close to the free limit of 8,000 tokens per minute: if people get HTTP 429, they wait a minute and run it again. HTTP 413 means a single text is too large. A university LLM with an OpenAI-compatible endpoint works with llm_model("vllm/<model>") and options(metacheck.llm.vllm.base_url = "<endpoint>/v1").
+Three Results sections take about 15 seconds with Groq and come to about 6,000 tokens. The answers are long, and the third names only one test while that paper also reports mixed-effects logistic regressions: a good moment to discuss validation. Then let people change the section and the question to their own. Together the texts are close to the free limit of 8,000 tokens per minute: if people get HTTP 429, they wait a minute and run it again. HTTP 413 means a single text is too large. A university LLM with an OpenAI-compatible endpoint works with llm_model("vllm/<model>") and options(metacheck.llm.vllm.base_url = "<endpoint>/v1").
 :::
 
 # Part 3: Extracting information {background-color="#E3ECDF"}
@@ -452,7 +453,7 @@ Three Method sections take about 7 seconds with Groq. Together they are close to
 
 ```{r}
 #| label: stats
-tests <- stats(papers[1:50])
+tests <- stats(papers[1:5])
 tests |> select(raw, reported_p, computed_p, error) |> head(5)
 ```
 
