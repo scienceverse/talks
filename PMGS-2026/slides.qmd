@@ -457,43 +457,23 @@ ls_tests$expanded[3]
 
 # Part 4: Modules on a corpus {background-color="#E3ECDF"}
 
-## Modules: pre-made checks {.center}
+## Modules: pre-made checks
 
-::: {.module-grid}
-::: {.module-card .fragment}
-<span class="icon">🔓</span>**open_practices**<br>data, code, materials, preregistration
-:::
-::: {.module-card .fragment}
-<span class="icon">⚡</span>**power**<br>power analyses and their details
-:::
-::: {.module-card .fragment}
-<span class="icon">🔢</span>**stat_check**<br>recompute *p*-values
-:::
-::: {.module-card .fragment}
-<span class="icon">🗣️</span>**marginal**<br>"marginally significant"
-:::
-:::
+Metacheck has 28 modules. `module_list()` describes them all.
 
-## Modules: pre-made checks {.center}
+**General:** `open_practices`, `coi_check`, `funding_check`, `ethics_check`, `peer_review`, `all_urls`
 
-::: {.module-grid}
-::: {.module-card .fragment}
-<span class="icon">🚫</span>**ref_retraction**<br>cited retracted papers
-:::
-::: {.module-card .fragment}
-<span class="icon">🔁</span>**ref_replication**<br>cited replicated papers
-:::
-::: {.module-card .fragment}
-<span class="icon">💰</span>**funding_check**<br>funding statements
-:::
-::: {.module-card .fragment}
-<span class="icon">⚖️</span>**coi_check**<br>conflicts of interest
-:::
-:::
+**Method:** `power`, `prereg_check`, `reg_check`
 
-::: {.fragment .fade-up}
+**Results:** `stat_check`, `all_p_values`, `marginal`, `stat_effect_size`, `stat_p_exact`, `stat_p_nonsig`
+
+## Modules: pre-made checks
+
+**Data and code:** `repo_check`, `data_check`, `codebook_check`, `code_check`, `psychds_check`, `reproducibility_check`
+
+**References:** `ref_retraction`, `ref_replication`, `ref_pubpeer`, `ref_miscitation`, `ref_accuracy`, `ref_consistency`, `ref_summary`
+
 The same module checks **your manuscript**, or **a whole literature**: `module_run(papers, "open_practices")`
-:::
 
 ## Do authors share data and code?
 
@@ -545,17 +525,11 @@ module_run(papers, "ref_replication")
 
 ## From papers to shared data and code {.top}
 
-::: {.fragment .fade-up}
 Many researchers now share data and code. But once the files are in a repository, they are **surprisingly hard to find again**.
-:::
 
-::: {.fragment .fade-up}
-::: {.incremental}
 - Which studies measured a specific **variable**?
 - Which studies used a specific **R package** or **analysis**?
 - Which studies shared their data **and** cite a specific paper?
-:::
-:::
 
 ## The Scienceverse Database {.center}
 
