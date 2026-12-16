@@ -168,22 +168,22 @@ papers <- papers_load("psychsci_oa", cache = TRUE)
 papers[[1]]
 ```
 
-## Every paper is a set of tables
+## All text is stored as a table
 
-`paper_table()` combines a table across all papers:
+Every sentence of the paper we just read in is one row:
 
 ```{r}
-#| label: every-paper-is-a-set-of-tables
-paper_table(papers, "info") |>
-  select(title, doi) |>
-  head(4)
+#| label: all-text-is-a-table
+sentences <- paper_table(papers[[1]], "text")
+nrow(sentences)
+sentences$text[5]
 ```
 
 ::: {.fragment .fade-up}
-Other tables: `text` (every sentence), `bib` (references), `author`, `url`, `figure`, `table`, ...
+Other tables: `info`, `bib` (references), `author`, `url`, `figure`, `table`, ...
 :::
 
-## Your own papers
+## Read in your own papers
 
 ```r
 convert(file_path = "my_pdfs", save_path = "my_papers")
@@ -232,25 +232,35 @@ nrow(power_sentences)
 n_distinct(power_sentences$paper_id)
 ```
 
-::: {.fragment .fade-up}
-::: {.callout}
-Not every match is relevant: a "sensitivity analysis" can also be a robustness check. Searching **narrows down** what you need to read.
-:::
-:::
+## Some checks deserve dedicated modules {.center}
 
-## Where in the paper?
-
-```{r}
-#| label: where-in-the-paper
-count(power_sentences, section_type, sort = TRUE) |> head(5)
-```
+Accurately detecting power analyses requires **extensive validation** and **module development**.
 
 ::: {.fragment .fade-up}
+The `power` module was validated on 128 Psychological Science papers: 90.6% of the power statements it flags are real power analyses.
+:::
+
 ```{r}
-#| label: where-in-the-paper-2
+#| label: method-power
+#| include: false
 method_power <- power_sentences |> filter(section_type == "method")
 ```
-:::
+
+## The power module, with an LLM
+
+Run it on three papers that report a power analysis:
+
+```{r}
+#| label: power-module
+#| eval: !expr has_llm_key
+llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
+power_papers <- papers[unique(method_power$paper_id)[1:3]]
+power_res <- module_run(power_papers, "power")
+power_res$table |>
+  select(type = power_type, n = sample_size, alpha = alpha_level,
+         power, es = effect_size, metric = effect_size_metric) |>
+  as.data.frame()
+```
 
 ## Adding context
 
@@ -351,45 +361,19 @@ tests <- stats(papers[1:50])
 tests |> select(raw, reported_p, computed_p, error) |> head(5)
 ```
 
-## How consistent are the reported tests?
+## Which tests are about life satisfaction?
+
+Read each test in its context, in the SWLS papers:
 
 ```{r}
-#| label: how-consistent-are-the-reported-tests
-count(tests, test_type, sort = TRUE)
-
-tests |> summarise(
-  n_tests = n(),
-  inconsistent = mean(error, na.rm = TRUE),
-  decision_error = mean(decision_error, na.rm = TRUE)
-)
-```
-
-## The distribution of *p*-values
-
-```{r}
-#| label: all-p-values
-#| output-location: fragment
-#| fig-height: 4.5
-#| fig-width: 10
-p_res <- module_run(papers, "all_p_values")
-p_res$table |>
-  filter(p_comp == "=", p_value < .10) |>
-  ggplot(aes(p_value)) +
-  geom_histogram(binwidth = .0025, boundary = 0, fill = "#2F6F1C") +
-  geom_vline(xintercept = .05, linetype = "dashed") +
-  labs(x = "Reported p-value", y = "Count")
-```
-
-## What do these papers cite?
-
-```{r}
-#| label: what-do-these-papers-cite
-refs <- paper_table(papers, "bib")
-
-refs |>
-  filter(!is.na(doi), doi != "") |>
-  count(title, sort = TRUE) |>
-  head(5)
+#| label: tests-in-context
+swls_papers <- papers[unique(swls$paper_id)]
+swls_tests <- stats(swls_papers) |>
+  expand_text(swls_papers, minus = 1, plus = 0)
+ls_tests <- swls_tests |>
+  filter(grepl("life satisfaction", expanded, ignore.case = TRUE))
+nrow(ls_tests)
+ls_tests$expanded[3]
 ```
 
 # Part 4: Modules on a corpus {background-color="#E3ECDF"}
@@ -570,26 +554,14 @@ db <- jsonlite::fromJSON("https://www.scienceverse.org/scienceverse-database/dat
 fmt <- \(x) format(x, big.mark = ",")
 ```
 
-:::: {.columns}
-::: {.column width="33%"}
-::: {.fragment .fade-up}
-<span class="big-number">`r fmt(db$crates)`</span><br>studies
-:::
-:::
-::: {.column width="33%"}
-::: {.fragment .fade-up}
-<span class="big-number">`r fmt(round(db$variables / 1e6, 1))`M</span><br>variables
-:::
-:::
-::: {.column width="33%"}
-::: {.fragment .fade-up}
-<span class="big-number">`r fmt(db$code_files)`</span><br>code files
-:::
-:::
-::::
+This is a very recent demo. It includes [`r fmt(db$crates)` studies]{.hl}, [`r fmt(round(db$variables / 1e6, 1))` million variables]{.hl} and [`r fmt(db$code_files)` code files]{.hl}.
 
 ::: {.fragment .fade-up}
-From repositories linked in preprints on **PsyArXiv, medRxiv, SocArXiv, EdArXiv, EcoEvoRxiv, MetaArXiv, SportRxiv**, updated every night, and every box on **ResearchBox**.
+They come from the repositories linked in preprints on PsyArXiv, medRxiv, SocArXiv, EdArXiv, EcoEvoRxiv, MetaArXiv and SportRxiv (updated every night), and from every box on ResearchBox.
+:::
+
+::: {.fragment .fade-up}
+It is a **proof of principle**.
 :::
 
 ## {background-iframe="https://www.scienceverse.org/scienceverse-database/" background-interactive="true"}
