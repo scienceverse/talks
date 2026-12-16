@@ -3595,7 +3595,8 @@ Before the workshop
 <div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metacheck)</span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <p>Some functions query online services such as OpenAlex and Crossref. These services ask you to identify yourself with an email address:</p>
 <div class="cell">
@@ -4028,17 +4029,16 @@ Exercise 3
 <p>You can also send a larger part of a paper to an LLM, and ask a general question about it. Here we send the Method section. <code>search_text()</code> with <code>return = &quot;section&quot;</code> returns every section, with its type, so we keep the Method sections and paste them together. We ask for two things: the answer (<code>n</code>), and a direct quote of the sentence in the paper that reports it (<code>quote</code>). The quote lets us check the answer.</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># uses Groq, via GROQ_API_KEY</span></span>
-<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span>
-<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>paper <span class="ot">&lt;-</span> papers[[<span class="dv">1</span>]]</span>
-<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>method <span class="ot">&lt;-</span> <span class="fu">search_text</span>(paper, <span class="at">return =</span> <span class="st">&quot;section&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">&quot;method&quot;</span>)</span>
-<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>method_text <span class="ot">&lt;-</span> <span class="fu">paste</span>(method<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">&quot; &quot;</span>)</span>
-<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
-<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">type_integer</span>(<span class="st">&quot;Number of participants&quot;</span>),</span>
-<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">quote =</span> <span class="fu">type_string</span>(<span class="st">&quot;Direct quote of the sentence reporting it&quot;</span>)</span>
-<span id="cb61-10"><a href="#cb61-10" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb61-11"><a href="#cb61-11" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> <span class="fu">llm</span>(method_text, <span class="st">&quot;How many participants took part?&quot;</span>, <span class="at">type =</span> spec)</span>
-<span id="cb61-12"><a href="#cb61-12" aria-hidden="true" tabindex="-1"></a>answer<span class="sc">$</span>n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>paper <span class="ot">&lt;-</span> papers[[<span class="dv">1</span>]]</span>
+<span id="cb61-3"><a href="#cb61-3" aria-hidden="true" tabindex="-1"></a>method <span class="ot">&lt;-</span> <span class="fu">search_text</span>(paper, <span class="at">return =</span> <span class="st">&quot;section&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb61-4"><a href="#cb61-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">&quot;method&quot;</span>)</span>
+<span id="cb61-5"><a href="#cb61-5" aria-hidden="true" tabindex="-1"></a>method_text <span class="ot">&lt;-</span> <span class="fu">paste</span>(method<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">&quot; &quot;</span>)</span>
+<span id="cb61-6"><a href="#cb61-6" aria-hidden="true" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
+<span id="cb61-7"><a href="#cb61-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">type_integer</span>(<span class="st">&quot;Number of participants&quot;</span>),</span>
+<span id="cb61-8"><a href="#cb61-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">quote =</span> <span class="fu">type_string</span>(<span class="st">&quot;Direct quote of the sentence reporting it&quot;</span>)</span>
+<span id="cb61-9"><a href="#cb61-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb61-10"><a href="#cb61-10" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> <span class="fu">llm</span>(method_text, <span class="st">&quot;How many participants took part?&quot;</span>, <span class="at">type =</span> spec)</span>
+<span id="cb61-11"><a href="#cb61-11" aria-hidden="true" tabindex="-1"></a>answer<span class="sc">$</span>n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 20</code></pre>
 </div>
@@ -4075,17 +4075,17 @@ Why not the whole paper?
 </section>
 <section id="ask-your-own-question-about-several-papers" class="level3" data-number="4.8">
 <h3 data-number="4.8" class="anchored" data-anchor-id="ask-your-own-question-about-several-papers"><span class="header-section-number">4.8</span> Ask your own question about several papers</h3>
-<p><code>llm()</code> also takes several texts at once, and returns one answer per text. Here we ask a question about the Method sections of three papers:</p>
+<p><code>llm()</code> also takes several texts at once, and returns one answer per text. Here we ask which statistical test was used, based on the Results sections of three papers:</p>
 <div class="cell">
 <div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="#cb67-1" aria-hidden="true" tabindex="-1"></a>texts <span class="ot">&lt;-</span> <span class="fu">sapply</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>], \(p) {</span>
-<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  method <span class="ot">&lt;-</span> <span class="fu">search_text</span>(p, <span class="at">return =</span> <span class="st">&quot;section&quot;</span>) <span class="sc">|&gt;</span></span>
-<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">&quot;method&quot;</span>)</span>
-<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste</span>(method<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">&quot; &quot;</span>)</span>
+<span id="cb67-2"><a href="#cb67-2" aria-hidden="true" tabindex="-1"></a>  results <span class="ot">&lt;-</span> <span class="fu">search_text</span>(p, <span class="at">return =</span> <span class="st">&quot;section&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb67-3"><a href="#cb67-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">&quot;results&quot;</span>)</span>
+<span id="cb67-4"><a href="#cb67-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">paste</span>(results<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">&quot; &quot;</span>)</span>
 <span id="cb67-5"><a href="#cb67-5" aria-hidden="true" tabindex="-1"></a>})</span>
-<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>answers <span class="ot">&lt;-</span> <span class="fu">llm</span>(texts, <span class="st">&quot;Your question about this paper&quot;</span>)</span>
+<span id="cb67-6"><a href="#cb67-6" aria-hidden="true" tabindex="-1"></a>answers <span class="ot">&lt;-</span> <span class="fu">llm</span>(texts, <span class="st">&quot;Which statistical test was used?&quot;</span>)</span>
 <span id="cb67-7"><a href="#cb67-7" aria-hidden="true" tabindex="-1"></a>answers<span class="sc">$</span>answer</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
-<p>Three Method sections are close to the free limit of 8,000 tokens per minute. If you get <code>HTTP 429 Too Many Requests</code>, wait a minute and run it again. For more papers, use a local model in Ollama, for example <code>llm_model(&quot;ollama/llama3.2&quot;)</code>, or your university’s LLM. A university LLM with an OpenAI-compatible endpoint works with <code>llm_model(&quot;vllm/&lt;model&gt;&quot;)</code> and <code>options(metacheck.llm.vllm.base_url = &quot;&lt;endpoint&gt;/v1&quot;)</code>.</p>
+<p>Check the answers against the papers: a paper often reports more than one kind of test, and the LLM may name only one. Then change the section and the question to your own. Three Results sections are close to the free limit of 8,000 tokens per minute. If you get <code>HTTP 429 Too Many Requests</code>, wait a minute and run it again. For more papers, use a local model in Ollama, for example <code>llm_model(&quot;ollama/llama3.2&quot;)</code>, or your university’s LLM. A university LLM with an OpenAI-compatible endpoint works with <code>llm_model(&quot;vllm/&lt;model&gt;&quot;)</code> and <code>options(metacheck.llm.vllm.base_url = &quot;&lt;endpoint&gt;/v1&quot;)</code>.</p>
 </section>
 </section>
 <section id="extracting-structured-information" class="level2" data-number="5">
@@ -4093,12 +4093,12 @@ Why not the whole paper?
 <p>Some information follows such a fixed format that metacheck can extract it into a table directly.</p>
 <section id="statistical-tests" class="level3" data-number="5.1">
 <h3 data-number="5.1" class="anchored" data-anchor-id="statistical-tests"><span class="header-section-number">5.1</span> Statistical tests</h3>
-<p><code>stats()</code> finds every test reported in APA style (<em>t</em>, <em>F</em>, χ², <em>r</em>, <em>z</em>, …). It extracts the test statistic, degrees of freedom and reported <em>p</em>-value, and recomputes the <em>p</em>-value (using <a href="https://michelenuijten.shinyapps.io/statcheck-web/">statcheck</a>). Extracting all tests from 270 papers takes a while, so we use the first 50:</p>
+<p><code>stats()</code> finds every test reported in APA style (<em>t</em>, <em>F</em>, χ², <em>r</em>, <em>z</em>, …). It extracts the test statistic, degrees of freedom and reported <em>p</em>-value, and recomputes the <em>p</em>-value (using <a href="https://michelenuijten.shinyapps.io/statcheck-web/">statcheck</a>). Extracting all tests from 270 papers takes a while, so we use the first 5:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">stats</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>])</span>
+<div class="sourceCode cell-code" id="cb68"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb68-1"><a href="#cb68-1" aria-hidden="true" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">stats</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">5</span>])</span>
 <span id="cb68-2"><a href="#cb68-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(tests)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>[1] 463</code></pre>
+<pre><code>[1] 14</code></pre>
 </div>
 <div class="sourceCode cell-code" id="cb70"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb70-1"><a href="#cb70-1" aria-hidden="true" tabindex="-1"></a>tests <span class="sc">|&gt;</span></span>
 <span id="cb70-2"><a href="#cb70-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(paper_id, raw, reported_p, computed_p, error, decision_error) <span class="sc">|&gt;</span></span>
@@ -4145,7 +4145,7 @@ Exercise 4
 </div>
 <div class="callout-body-container callout-body">
 <ol type="a">
-<li>Which paper in the first 50 reports the most statistical tests?</li>
+<li>Which paper in the first 5 reports the most statistical tests?</li>
 <li>Which tests in the SWLS papers are about <em>relationship</em> satisfaction?</li>
 </ol>
 </div>
