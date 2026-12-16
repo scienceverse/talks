@@ -80,9 +80,10 @@ With **R 4.5 or newer**, no extra build tools are needed:
 install.packages("metacheck",
   repos = c("https://scienceverse.r-universe.dev",
             "https://cloud.r-project.org"))
-install.packages("dplyr")
+install.packages(c("dplyr", "tidyr", "writexl", "readxl"))
 library(metacheck)
 library(dplyr)
+library(tidyr)
 library(ellmer)
 ```
 :::
