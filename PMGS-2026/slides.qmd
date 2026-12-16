@@ -45,7 +45,7 @@ theme_set(
 )
 mc_green <- "#2F6F1C"
 papers <- papers_load("psychsci_oa", cache = TRUE)
-info <- paper_table(papers, "info") |>
+info_year <- paper_table(papers, "info") |>
   mutate(year = 2000 + as.integer(substr(doi, 17, 18)))
 has_llm_key <- nzchar(Sys.getenv("GROQ_API_KEY"))
 ```
@@ -73,14 +73,15 @@ Everything in these slides, plus exercises with solutions, is in the **workshop 
 :::
 
 ::: {.fragment .fade-up}
-With **R 4.5 or newer**, metacheck installs in one command, without extra build tools:
+With **R 4.5 or newer**, no extra build tools are needed:
 
 ```r
-install.packages(
-  "metacheck",
-  repos = c("https://scienceverse.r-universe.dev", "https://cloud.r-project.org")
-)
+install.packages("metacheck",
+  repos = c("https://scienceverse.r-universe.dev",
+            "https://cloud.r-project.org"))
+install.packages("dplyr")
 library(metacheck)
+library(dplyr)
 ```
 :::
 
@@ -304,6 +305,7 @@ n_distinct(tsst$paper_id)
 
 ```{r}
 #| label: which-papers
+info <- paper_table(papers, "info")
 tsst |>
   distinct(paper_id) |>
   left_join(select(info, paper_id, title), by = "paper_id") |>
@@ -493,7 +495,7 @@ op
 op$table |>
   group_by(paper_id) |>
   summarise(data = any(data), code = any(code), prereg = any(prereg)) |>
-  right_join(select(info, paper_id, year), by = "paper_id") |>
+  right_join(select(info_year, paper_id, year), by = "paper_id") |>
   mutate(across(c(data, code, prereg), \(x) coalesce(x, FALSE))) |>
   filter(year >= 2017) |>
   pivot_longer(c(data, code, prereg), names_to = "practice", values_to = "present") |>

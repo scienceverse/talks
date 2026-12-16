@@ -230,12 +230,13 @@ Daniël Lakens
 </div>
 </div>
 <div class="fragment fade-up">
-<p>With <strong>R 4.5 or newer</strong>, metacheck installs in one command, without extra build tools:</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(</span>
-<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"metacheck"</span>,</span>
-<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://scienceverse.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span>)</span>
-<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metacheck)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>With <strong>R 4.5 or newer</strong>, no extra build tools are needed:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"metacheck"</span>,</span>
+<span id="cb1-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">repos =</span> <span class="fu">c</span>(<span class="st">"https://scienceverse.r-universe.dev"</span>,</span>
+<span id="cb1-3"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="st">"https://cloud.r-project.org"</span>))</span>
+<span id="cb1-4"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">install.packages</span>(<span class="st">"dplyr"</span>)</span>
+<span id="cb1-5"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(metacheck)</span>
+<span id="cb1-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <aside class="notes">
 <p>Ask participants to run papers_load(“psychsci_oa”, cache = TRUE) now: it downloads 8 MB once.</p>
@@ -501,10 +502,11 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="which-papers" class="slide level2">
 <h2>Which papers?</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst <span class="sc">|&gt;</span></span>
-<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(paper_id) <span class="sc">|&gt;</span></span>
-<span id="cb29-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(info, paper_id, title), <span class="at">by =</span> <span class="st">"paper_id"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb29-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(title)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a>info <span class="ot">&lt;-</span> <span class="fu">paper_table</span>(papers, <span class="st">"info"</span>)</span>
+<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a>tsst <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(paper_id) <span class="sc">|&gt;</span></span>
+<span id="cb29-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(info, paper_id, title), <span class="at">by =</span> <span class="st">"paper_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(title)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Expectancy Violation Drives Memory Boost for Stressful Events"                                              
 [2] "Acute Psychosocial Stress Increases Cognitive-Effort Avoidance"                                             
