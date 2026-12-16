@@ -405,7 +405,7 @@ search_text(paper, answer$quote, fixed = TRUE,
 ```
 
 ::: {.notes}
-Validating LLM output by hand is quick when you can read the source. Twenty took part, and one further participant dropped out, so 21 were recruited. No match? Then the LLM did not quote the paper word for word. Ask people to try it on a paper from their own corpus.
+Validating LLM output by hand is quick when you can read the source. Twenty took part, and one further participant dropped out, so 21 were recruited. No match? Then the LLM did not quote the paper word for word. Ask people to try it on a paper from their own corpus. LLM use in metacheck is always optional, limited by llm_max_calls(), and can run locally (e.g., with Ollama).
 :::
 
 # Part 3: Extracting information {background-color="#E3ECDF"}
@@ -521,74 +521,7 @@ module_run(papers, "ref_replication")
 ```
 :::
 
-# Part 5: LLM-assisted extraction {background-color="#E3ECDF"}
-
-## Regex finds, LLMs understand {.top}
-
-> An initial power analysis suggested that a sample size between 30 and 46 observers would achieve the desired effect size (Cohen's f = 0.20-0.25, α = .05, β = 0.90).
-
-::: {.fragment .fade-up}
-Which number is the alpha level? The power? The effect size? A regular expression struggles. A large language model does not.
-:::
-
-::: {.fragment .fade-up}
-::: {.callout .green .left}
-1. `search_text()` finds the relevant sentences: fast, free, transparent
-2. `llm()` extracts structured information from **only those sentences**
-:::
-:::
-
-## Describe what you want
-
-```{r}
-#| label: describe-what-you-want
-library(ellmer)
-power_spec <- type_object(
-  alpha = type_number(
-    "Alpha level used in the power analysis", required = FALSE),
-  power = type_number(
-    "Desired statistical power (proportion)", required = FALSE),
-  effect_size = type_number(
-    "Effect size the study was powered for", required = FALSE),
-  effect_size_metric = type_string(
-    "Effect size metric, e.g., Cohen's d, f, r", required = FALSE),
-  sample_size = type_integer(
-    "Sample size the power analysis recommends", required = FALSE)
-)
-```
-
-## Extract
-
-```{r}
-#| label: llm-extract
-#| eval: !expr has_llm_key
-llm_use(TRUE)  # needs an API key, e.g. GROQ_API_KEY
-prompt <- paste(
-  "Extract information about the power analysis",
-  "from this sentence. Leave a field empty if it",
-  "is not reported."
-)
-power_info <- llm(head(power_sentences, 6), prompt, type = power_spec)
-power_info |> select(alpha:sample_size)
-```
-
-## Validate! {.center}
-
-::: {.fragment .fade-up}
-The authors reported "Cohen's f = 0.20–0.25". The LLM returned **`r power_info$effect_size[1]`**. This answer is not stable: it varies between runs, and with small variations in the prompt.
-:::
-
-::: {.fragment .fade-up}
-::: {.callout .left}
-**Always validate LLM output.** Code a random subset by hand and compute the agreement before you trust the results, or report them.
-:::
-:::
-
-::: {.fragment .fade-up}
-LLM use in metacheck is always **optional**, limited by `llm_max_calls()`, and can run locally (e.g., with Ollama).
-:::
-
-# Part 6: The Scienceverse Database {background-color="#E3ECDF"}
+# Part 5: The Scienceverse Database {background-color="#E3ECDF"}
 
 ## From papers to shared data and code {.top}
 
