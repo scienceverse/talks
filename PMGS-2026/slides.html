@@ -371,8 +371,13 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 </section>
 <section id="read-in-your-own-papers" class="slide level2">
 <h2>Read in your own papers</h2>
-<div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">convert</span>(<span class="at">file_path =</span> <span class="st">"my_pdfs"</span>, <span class="at">save_path =</span> <span class="st">"my_papers"</span>)</span>
-<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a>my_papers <span class="ot">&lt;-</span> <span class="fu">read</span>(<span class="st">"my_papers"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="" aria-hidden="true" tabindex="-1"></a>my_paper <span class="ot">&lt;-</span> <span class="fu">read</span>(<span class="st">"my_paper.xml"</span>)   <span class="co"># publisher XML or JATS</span></span>
+<span id="cb10-2"><a href="" aria-hidden="true" tabindex="-1"></a>my_draft <span class="ot">&lt;-</span> <span class="fu">read</span>(<span class="st">"my_draft.docx"</span>)  <span class="co"># a Word document</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment fade-up">
+<p>A PDF needs to be converted first:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">convert</span>(<span class="at">file_path =</span> <span class="st">"my_pdfs"</span>, <span class="at">save_path =</span> <span class="st">"my_papers"</span>)</span>
+<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a>my_papers <span class="ot">&lt;-</span> <span class="fu">read</span>(<span class="st">"my_papers"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div>
 <div class="fragment fade-up">
 <div class="left">
 <div class="callout callout-none no-icon callout-style-simple">
@@ -383,11 +388,6 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 </div>
 </div>
 </div>
-</div>
-<div class="fragment fade-up">
-<div class="sourceCode" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="" aria-hidden="true" tabindex="-1"></a>plos_link <span class="ot">&lt;-</span> <span class="st">"https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0359858&amp;type=manuscript"</span></span>
-<span id="cb11-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(plos_link, <span class="st">"plos.xml"</span>, <span class="at">mode =</span> <span class="st">"wb"</span>)</span>
-<span id="cb11-3"><a href="" aria-hidden="true" tabindex="-1"></a>plos <span class="ot">&lt;-</span> <span class="fu">read</span>(<span class="st">"plos.xml"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section></section>
 <section>
@@ -438,12 +438,17 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 </section>
 <section id="get-a-free-groq-api-key" class="slide level2">
 <h2>Get a free Groq API key</h2>
+<div class="columns">
+<div class="column" style="width:55%;">
 <ol type="1">
-<li>Go to <a href="https://console.groq.com/keys" class="uri">https://console.groq.com/keys</a> and sign in.</li>
-<li>Click <strong>Create API Key</strong>, and copy the key: you see it only once.</li>
-<li>Set it in R, once per R session:</li>
+<li>Go to <a href="https://console.groq.com/keys">console.groq.com/keys</a> and sign in.</li>
+<li>Click <strong>Create API Key</strong>, and copy the key.</li>
+<li>Set it in R:</li>
 </ol>
-<div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">GROQ_API_KEY =</span> <span class="st">"gsk_..."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+</div><div class="column" style="width:45%;">
+<p><img data-src="images/groq_api_key.png" alt="Groq dialog showing a newly created API key, with most of the key hidden"></p>
+</div></div>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">GROQ_API_KEY =</span> <span class="st">"gsk_..."</span>)  <span class="co"># once per R session</span></span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="fragment fade-up">
 <p>To set it for good, add <code>GROQ_API_KEY=gsk_...</code> to your <code>.Renviron</code> file (<code>usethis::edit_r_environ()</code>), and restart R. Keep your key private.</p>
 </div>

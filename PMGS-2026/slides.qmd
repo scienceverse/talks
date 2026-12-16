@@ -186,22 +186,23 @@ Other tables: `info`, `bib` (references), `author`, `url`, `figure`, `table`, ..
 ## Read in your own papers
 
 ```r
+my_paper <- read("my_paper.xml")   # publisher XML or JATS
+my_draft <- read("my_draft.docx")  # a Word document
+```
+
+::: {.fragment .fade-up}
+A PDF needs to be converted first:
+
+```r
 convert(file_path = "my_pdfs", save_path = "my_papers")
 my_papers <- read("my_papers")
 ```
+:::
 
 ::: {.fragment .fade-up}
 ::: {.callout .left}
 **Use the most precise source available.** PDF conversion loses information. Prefer publisher XML (PLOS, eLife, Frontiers, ...), a JATS file from Quarto, or a Word document.
 :::
-:::
-
-::: {.fragment .fade-up}
-```r
-plos_link <- "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0359858&type=manuscript"
-download.file(plos_link, "plos.xml", mode = "wb")
-plos <- read("plos.xml")
-```
 :::
 
 # Part 2: Searching papers {background-color="#E3ECDF"}
@@ -242,12 +243,19 @@ The `power` module was validated on 128 Psychological Science papers: 90.6% of t
 
 ## Get a free Groq API key
 
-1. Go to <https://console.groq.com/keys> and sign in.
-2. Click **Create API Key**, and copy the key: you see it only once.
-3. Set it in R, once per R session:
+:::: {.columns}
+::: {.column width="55%"}
+1. Go to [console.groq.com/keys](https://console.groq.com/keys) and sign in.
+2. Click **Create API Key**, and copy the key.
+3. Set it in R:
+:::
+::: {.column width="45%"}
+![](images/groq_api_key.png){fig-alt="Groq dialog showing a newly created API key, with most of the key hidden"}
+:::
+::::
 
 ```r
-Sys.setenv(GROQ_API_KEY = "gsk_...")
+Sys.setenv(GROQ_API_KEY = "gsk_...")  # once per R session
 ```
 
 ::: {.fragment .fade-up}
