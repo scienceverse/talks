@@ -436,23 +436,34 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <p>The <code>power</code> module was validated on 128 Psychological Science papers: 90.6% of the power statements it flags are real power analyses.</p>
 </div>
 </section>
+<section id="get-a-free-groq-api-key" class="slide level2">
+<h2>Get a free Groq API key</h2>
+<ol type="1">
+<li>Go to <a href="https://console.groq.com/keys" class="uri">https://console.groq.com/keys</a> and sign in.</li>
+<li>Click <strong>Create API Key</strong>, and copy the key: you see it only once.</li>
+<li>Set it in R, once per R session:</li>
+</ol>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">Sys.setenv</span>(<span class="at">GROQ_API_KEY =</span> <span class="st">"gsk_..."</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="fragment fade-up">
+<p>To set it for good, add <code>GROQ_API_KEY=gsk_...</code> to your <code>.Renviron</code> file (<code>usethis::edit_r_environ()</code>), and restart R. Keep your key private.</p>
+</div>
+</section>
 <section id="the-power-module-with-an-llm" class="slide level2">
 <h2>The power module, with an LLM</h2>
 <p>Run it on three papers that report a power analysis:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># uses Groq, via GROQ_API_KEY</span></span>
-<span id="cb20-2"><a href="" aria-hidden="true" tabindex="-1"></a>power_papers <span class="ot">&lt;-</span> papers[<span class="fu">unique</span>(method_power<span class="sc">$</span>paper_id)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]]</span>
-<span id="cb20-3"><a href="" aria-hidden="true" tabindex="-1"></a>power_res <span class="ot">&lt;-</span> <span class="fu">module_run</span>(power_papers, <span class="st">"power"</span>)</span>
-<span id="cb20-4"><a href="" aria-hidden="true" tabindex="-1"></a>power_res<span class="sc">$</span>table <span class="sc">|&gt;</span></span>
-<span id="cb20-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">type =</span> power_type, <span class="at">n =</span> sample_size, <span class="at">alpha =</span> alpha_level,</span>
-<span id="cb20-6"><a href="" aria-hidden="true" tabindex="-1"></a>         power, <span class="at">es =</span> effect_size, <span class="at">metric =</span> effect_size_metric) <span class="sc">|&gt;</span></span>
-<span id="cb20-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="co"># Sys.setenv(GROQ_API_KEY = "gsk_...")  # your own key</span></span>
+<span id="cb21-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># uses Groq, via GROQ_API_KEY</span></span>
+<span id="cb21-3"><a href="" aria-hidden="true" tabindex="-1"></a>power_papers <span class="ot">&lt;-</span> papers[<span class="fu">unique</span>(power_sentences<span class="sc">$</span>paper_id)[<span class="dv">1</span><span class="sc">:</span><span class="dv">3</span>]]</span>
+<span id="cb21-4"><a href="" aria-hidden="true" tabindex="-1"></a>power_res <span class="ot">&lt;-</span> <span class="fu">module_run</span>(power_papers, <span class="st">"power"</span>)</span>
+<span id="cb21-5"><a href="" aria-hidden="true" tabindex="-1"></a>power_res<span class="sc">$</span>table <span class="sc">|&gt;</span></span>
+<span id="cb21-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">type =</span> power_type, <span class="at">n =</span> sample_size, <span class="at">alpha =</span> alpha_level,</span>
+<span id="cb21-7"><a href="" aria-hidden="true" tabindex="-1"></a>         power, <span class="at">es =</span> effect_size, <span class="at">metric =</span> effect_size_metric) <span class="sc">|&gt;</span></span>
+<span id="cb21-8"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
-<pre><code>         type    n alpha power    es    metric
-1     apriori   NA  0.05    NA    NA Cohen's f
-2 sensitivity 8458    NA    NA 0.002     other
-3     apriori   NA    NA    NA    NA      &lt;NA&gt;
-4     apriori   25    NA   0.8    NA      &lt;NA&gt;</code></pre>
+<pre><code>     type    n alpha power    es    metric
+1 apriori   NA  0.05    NA    NA Cohen's f
+2 unknown 8458    NA    NA 0.002     other</code></pre>
 </div>
 </div>
 </section>
@@ -460,8 +471,8 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>Adding context</h2>
 <p><code>expand_text()</code> adds the sentences before and after a match:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="" aria-hidden="true" tabindex="-1"></a>expanded <span class="ot">&lt;-</span> <span class="fu">expand_text</span>(method_power[<span class="dv">1</span>, ], papers, <span class="at">minus =</span> <span class="dv">1</span>, <span class="at">plus =</span> <span class="dv">1</span>)</span>
-<span id="cb22-2"><a href="" aria-hidden="true" tabindex="-1"></a>expanded<span class="sc">$</span>expanded</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="" aria-hidden="true" tabindex="-1"></a>expanded <span class="ot">&lt;-</span> <span class="fu">expand_text</span>(power_sentences[<span class="dv">1</span>, ], papers, <span class="at">minus =</span> <span class="dv">1</span>, <span class="at">plus =</span> <span class="dv">1</span>)</span>
+<span id="cb23-2"><a href="" aria-hidden="true" tabindex="-1"></a>expanded<span class="sc">$</span>expanded</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Both of the experiments adhered to the guidelines of the Declaration of Helsinki. An initial power analysis suggested that a sample size between 30 and 46 observers would achieve the desired effect size (Cohen's f = 0.20-0.25, α = .05, β = 0.90). Participants were students from the University of Glasgow between the ages of 16 and 28 years."</code></pre>
 </div>
@@ -471,12 +482,12 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>Example: a stress manipulation</h2>
 <p>You are doing a systematic review of studies that use the <strong>Trier Social Stress Test</strong> (TSST).</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb24"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb24-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst <span class="ot">&lt;-</span> <span class="fu">search_text</span>(papers, <span class="st">"Trier Social Stress|</span><span class="sc">\\</span><span class="st">bTSST</span><span class="sc">\\</span><span class="st">b"</span>)</span>
-<span id="cb24-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(tsst)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst <span class="ot">&lt;-</span> <span class="fu">search_text</span>(papers, <span class="st">"Trier Social Stress|</span><span class="sc">\\</span><span class="st">bTSST</span><span class="sc">\\</span><span class="st">b"</span>)</span>
+<span id="cb25-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(tsst)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 59</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(tsst<span class="sc">$</span>paper_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(tsst<span class="sc">$</span>paper_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 3</code></pre>
 </div>
@@ -485,10 +496,10 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="which-papers" class="slide level2">
 <h2>Which papers?</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb28"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb28-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst <span class="sc">|&gt;</span></span>
-<span id="cb28-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(paper_id) <span class="sc">|&gt;</span></span>
-<span id="cb28-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(info, paper_id, title), <span class="at">by =</span> <span class="st">"paper_id"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb28-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(title)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst <span class="sc">|&gt;</span></span>
+<span id="cb29-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">distinct</span>(paper_id) <span class="sc">|&gt;</span></span>
+<span id="cb29-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(info, paper_id, title), <span class="at">by =</span> <span class="st">"paper_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb29-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pull</span>(title)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Expectancy Violation Drives Memory Boost for Stressful Events"                                              
 [2] "Acute Psychosocial Stress Increases Cognitive-Effort Avoidance"                                             
@@ -499,11 +510,10 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="read-the-matches-in-context" class="slide level2">
 <h2>Read the matches in context</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst_method <span class="ot">&lt;-</span> tsst <span class="sc">|&gt;</span></span>
-<span id="cb30-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(section_type <span class="sc">==</span> <span class="st">"method"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb30-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_text</span>(papers, <span class="at">minus =</span> <span class="dv">1</span>, <span class="at">plus =</span> <span class="dv">1</span>)</span>
-<span id="cb30-4"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb30-5"><a href="" aria-hidden="true" tabindex="-1"></a>tsst_method<span class="sc">$</span>expanded[<span class="dv">2</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="" aria-hidden="true" tabindex="-1"></a>tsst_context <span class="ot">&lt;-</span> tsst <span class="sc">|&gt;</span></span>
+<span id="cb31-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_text</span>(papers, <span class="at">minus =</span> <span class="dv">1</span>, <span class="at">plus =</span> <span class="dv">1</span>)</span>
+<span id="cb31-3"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb31-4"><a href="" aria-hidden="true" tabindex="-1"></a>tsst_context<span class="sc">$</span>expanded[<span class="dv">2</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "research that leads to robust subjective and physiological stress responses. In brief, the TSST consisted of a mock job interview during which participants were asked to give a 5-min free speech about why they are the ideal candidate for a job tailored to their interests and to perform a 5-min mental arithmetic task (counting backward in steps of 17 from 2,043). Both the free-speech task and the mental-arithmetic task were performed in front of a rather cold and nonreinforcing panel of two experimenters who were dressed in white coats and introduced as experts in \"behavioral analysis.\""</code></pre>
 </div>
@@ -512,12 +522,12 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="code-the-matches-in-excel" class="slide level2">
 <h2>Code the matches in Excel</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="" aria-hidden="true" tabindex="-1"></a>screening <span class="ot">&lt;-</span> tsst_method <span class="sc">|&gt;</span></span>
-<span id="cb32-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(info, paper_id, title, doi), <span class="at">by =</span> <span class="st">"paper_id"</span>) <span class="sc">|&gt;</span></span>
-<span id="cb32-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(paper_id, title, doi, expanded) <span class="sc">|&gt;</span></span>
-<span id="cb32-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">include =</span> <span class="st">""</span>, <span class="at">reason =</span> <span class="st">""</span>)</span>
-<span id="cb32-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb32-6"><a href="" aria-hidden="true" tabindex="-1"></a>writexl<span class="sc">::</span><span class="fu">write_xlsx</span>(screening, <span class="st">"tsst_screening.xlsx"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="" aria-hidden="true" tabindex="-1"></a>screening <span class="ot">&lt;-</span> tsst_context <span class="sc">|&gt;</span></span>
+<span id="cb33-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">select</span>(info, paper_id, title, doi), <span class="at">by =</span> <span class="st">"paper_id"</span>) <span class="sc">|&gt;</span></span>
+<span id="cb33-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(paper_id, title, doi, expanded) <span class="sc">|&gt;</span></span>
+<span id="cb33-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">include =</span> <span class="st">""</span>, <span class="at">reason =</span> <span class="st">""</span>)</span>
+<span id="cb33-5"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-6"><a href="" aria-hidden="true" tabindex="-1"></a>writexl<span class="sc">::</span><span class="fu">write_xlsx</span>(screening, <span class="st">"tsst_screening.xlsx"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 <div class="fragment fade-up">
 <div class="green left">
@@ -535,12 +545,12 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>Example: a dependent variable</h2>
 <p>Which studies measured life satisfaction with the <strong>Satisfaction With Life Scale</strong>?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb33"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb33-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls <span class="ot">&lt;-</span> <span class="fu">search_text</span>(papers, <span class="st">"Satisfaction With Life|</span><span class="sc">\\</span><span class="st">bSWLS</span><span class="sc">\\</span><span class="st">b"</span>)</span>
-<span id="cb33-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(swls<span class="sc">$</span>paper_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls <span class="ot">&lt;-</span> <span class="fu">search_text</span>(papers, <span class="st">"Satisfaction With Life|</span><span class="sc">\\</span><span class="st">bSWLS</span><span class="sc">\\</span><span class="st">b"</span>)</span>
+<span id="cb34-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">n_distinct</span>(swls<span class="sc">$</span>paper_id)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 6</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb35"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb35-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls<span class="sc">$</span>text[<span class="dv">2</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls<span class="sc">$</span>text[<span class="dv">2</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Participants completed the Satisfaction with Life Scale (Diener et al., 1985), which is composed of five items (e.g., \"In most ways my life is ideal\")."</code></pre>
 </div>
@@ -549,8 +559,8 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <p>The same workflow follows: read in context, export, code by hand.</p>
 </div>
 </section>
-<section id="exercise" class="slide level2 center" data-background-color="#E3ECDF">
-<h2>Exercise</h2>
+<section id="exercise-1" class="slide level2 center" data-background-color="#E3ECDF">
+<h2>Exercise 1</h2>
 <div class="left">
 <div class="callout callout-none no-icon callout-style-simple">
 <div class="callout-body">
@@ -564,6 +574,59 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <div class="fragment fade-up">
 <p>Hint: <code>"pre-?regist(ered|ration)"</code></p>
 </div>
+</section>
+<section id="exercise-2" class="slide level2" data-background-color="#E3ECDF">
+<h2>Exercise 2</h2>
+<p>Load the papers of another journal, and search them for information related to <strong>your own research interest</strong> with <code>search_text()</code>:</p>
+<div class="sourceCode" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="" aria-hidden="true" tabindex="-1"></a>my_papers <span class="ot">&lt;-</span> <span class="fu">papers_load</span>(<span class="st">"plosone"</span>, <span class="at">cache =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb38-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">search_text</span>(my_papers, <span class="st">"your search term"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<p>Replace <code>plosone</code> with: <code>collabra</code>, <code>metapsych</code>, <code>joc</code>, <code>elife</code>, <code>frontiers</code>, <code>plosmed</code>, <code>bmcmed</code> or <code>natcomm</code>.</p>
+</section>
+<section id="send-a-whole-paper-to-an-llm" class="slide level2">
+<h2>Send a whole paper to an LLM</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># uses Groq, via GROQ_API_KEY</span></span>
+<span id="cb39-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span>
+<span id="cb39-3"><a href="" aria-hidden="true" tabindex="-1"></a>paper <span class="ot">&lt;-</span> papers[[<span class="dv">1</span>]]</span>
+<span id="cb39-4"><a href="" aria-hidden="true" tabindex="-1"></a>all_text <span class="ot">&lt;-</span> <span class="fu">paste</span>(<span class="fu">paper_table</span>(paper, <span class="st">"text"</span>)<span class="sc">$</span>text, <span class="at">collapse =</span> <span class="st">" "</span>)</span>
+<span id="cb39-5"><a href="" aria-hidden="true" tabindex="-1"></a>spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
+<span id="cb39-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">type_integer</span>(<span class="st">"Number of participants"</span>),</span>
+<span id="cb39-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">quote =</span> <span class="fu">type_string</span>(<span class="st">"Direct quote of the sentence reporting it"</span>)</span>
+<span id="cb39-8"><a href="" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb39-9"><a href="" aria-hidden="true" tabindex="-1"></a>answer <span class="ot">&lt;-</span> <span class="fu">llm</span>(all_text, <span class="st">"How many participants took part?"</span>,</span>
+<span id="cb39-10"><a href="" aria-hidden="true" tabindex="-1"></a>              <span class="at">type =</span> spec)</span>
+<span id="cb39-11"><a href="" aria-hidden="true" tabindex="-1"></a>answer<span class="sc">$</span>n</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 20</code></pre>
+</div>
+</div>
+</section>
+<section id="validate-read-the-quote-in-its-paragraph" class="slide level2">
+<h2>Validate: read the quote in its paragraph</h2>
+<div class="cell">
+<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="" aria-hidden="true" tabindex="-1"></a>answer<span class="sc">$</span>quote</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Twenty right-handed individuals (8 females, 12 males; mean age = 23.5 years, range = 18-40) took part in the experiment."</code></pre>
+</div>
+<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">search_text</span>(paper, answer<span class="sc">$</span>quote, <span class="at">fixed =</span> <span class="cn">TRUE</span>,</span>
+<span id="cb43-2"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">return =</span> <span class="st">"paragraph"</span>)<span class="sc">$</span>text</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "Twenty right-handed individuals (8 females, 12 males; mean age = 23.5 years, range = 18-40) took part in the experiment. All were naive to the experiment's purpose and gave their informed written consent. They had no history of epilepsy and were not taking any medication at the time of the test. One further participant, a 20-yearold male, experienced a vasovagal episode (unrelated to the stimulation) during the localization procedure prior to the cTBS and therefore discontinued his participation."</code></pre>
+</div>
+</div>
+<aside class="notes">
+<p>Validating LLM output by hand is quick when you can read the source. Twenty took part, and one further participant dropped out, so 21 were recruited. No match? Then the LLM did not quote the paper word for word. Ask people to try it on a paper from their own corpus.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section></section>
 <section>
 <section id="part-3-extracting-information" class="title-slide slide level1 center" data-background-color="#E3ECDF">
@@ -574,8 +637,8 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>Every statistical test</h2>
 <p><code>stats()</code> extracts tests reported in APA style and recomputes the <em>p</em>-value (using statcheck):</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb37"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb37-1"><a href="" aria-hidden="true" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">stats</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>])</span>
-<span id="cb37-2"><a href="" aria-hidden="true" tabindex="-1"></a>tests <span class="sc">|&gt;</span> <span class="fu">select</span>(raw, reported_p, computed_p, error) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-hidden="true" tabindex="-1"></a>tests <span class="ot">&lt;-</span> <span class="fu">stats</span>(papers[<span class="dv">1</span><span class="sc">:</span><span class="dv">50</span>])</span>
+<span id="cb45-2"><a href="" aria-hidden="true" tabindex="-1"></a>tests <span class="sc">|&gt;</span> <span class="fu">select</span>(raw, reported_p, computed_p, error) <span class="sc">|&gt;</span> <span class="fu">head</span>(<span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                         raw reported_p   computed_p error
 1 F(2, 38) = 16.58, p &lt; .001      0.001 6.658946e-06 FALSE
@@ -590,16 +653,16 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>Which tests are about life satisfaction?</h2>
 <p>Read each test in its context, in the SWLS papers:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls_papers <span class="ot">&lt;-</span> papers[<span class="fu">unique</span>(swls<span class="sc">$</span>paper_id)]</span>
-<span id="cb39-2"><a href="" aria-hidden="true" tabindex="-1"></a>swls_tests <span class="ot">&lt;-</span> <span class="fu">stats</span>(swls_papers) <span class="sc">|&gt;</span></span>
-<span id="cb39-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_text</span>(swls_papers, <span class="at">minus =</span> <span class="dv">1</span>, <span class="at">plus =</span> <span class="dv">0</span>)</span>
-<span id="cb39-4"><a href="" aria-hidden="true" tabindex="-1"></a>ls_tests <span class="ot">&lt;-</span> swls_tests <span class="sc">|&gt;</span></span>
-<span id="cb39-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"life satisfaction"</span>, expanded, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>))</span>
-<span id="cb39-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ls_tests)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls_papers <span class="ot">&lt;-</span> papers[<span class="fu">unique</span>(swls<span class="sc">$</span>paper_id)]</span>
+<span id="cb47-2"><a href="" aria-hidden="true" tabindex="-1"></a>swls_tests <span class="ot">&lt;-</span> <span class="fu">stats</span>(swls_papers) <span class="sc">|&gt;</span></span>
+<span id="cb47-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">expand_text</span>(swls_papers, <span class="at">minus =</span> <span class="dv">1</span>, <span class="at">plus =</span> <span class="dv">0</span>)</span>
+<span id="cb47-4"><a href="" aria-hidden="true" tabindex="-1"></a>ls_tests <span class="ot">&lt;-</span> swls_tests <span class="sc">|&gt;</span></span>
+<span id="cb47-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(<span class="fu">grepl</span>(<span class="st">"life satisfaction"</span>, expanded, <span class="at">ignore.case =</span> <span class="cn">TRUE</span>))</span>
+<span id="cb47-6"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(ls_tests)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 4</code></pre>
 </div>
-<div class="sourceCode cell-code" id="cb41"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb41-1"><a href="" aria-hidden="true" tabindex="-1"></a>ls_tests<span class="sc">$</span>expanded[<span class="dv">3</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="" aria-hidden="true" tabindex="-1"></a>ls_tests<span class="sc">$</span>expanded[<span class="dv">3</span>]</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] "Well-being. We found a significant effect for life satisfaction-higher life satisfaction was associated with greater source attribution of emotion, b = 0.07, SE = 0.03, t(363) = 2.67, p = .008, 95% CI = [0.02, 0.12], R²M = .09, R² C = .49."</code></pre>
 </div>
@@ -650,8 +713,8 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="do-authors-share-data-and-code" class="slide level2">
 <h2>Do authors share data and code?</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">module_run</span>(papers, <span class="st">"open_practices"</span>)</span>
-<span id="cb43-2"><a href="" aria-hidden="true" tabindex="-1"></a>op</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="" aria-hidden="true" tabindex="-1"></a>op <span class="ot">&lt;-</span> <span class="fu">module_run</span>(papers, <span class="st">"open_practices"</span>)</span>
+<span id="cb51-2"><a href="" aria-hidden="true" tabindex="-1"></a>op</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Open Practices Check: 176 papers shared both data and code, 49 only data, 11 only code, and 34 neither.</code></pre>
 </div>
@@ -664,14 +727,14 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="retracted-and-replicated-work" class="slide level2">
 <h2>Retracted and replicated work</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">module_run</span>(papers, <span class="st">"ref_retraction"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">module_run</span>(papers, <span class="st">"ref_retraction"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>RetractionWatch: You cited 4 articles in the RetractionWatch database.</code></pre>
 </div>
 </div>
 <div class="fragment fade-up">
 <div class="cell">
-<div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">module_run</span>(papers, <span class="st">"ref_replication"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">module_run</span>(papers, <span class="st">"ref_replication"</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>Replication Check: We found 93 replications and 5 reproductions for 68 originals you cited.</code></pre>
 </div>
@@ -709,39 +772,39 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="describe-what-you-want" class="slide level2">
 <h2>Describe what you want</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span>
-<span id="cb49-2"><a href="" aria-hidden="true" tabindex="-1"></a>power_spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
-<span id="cb49-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">alpha =</span> <span class="fu">type_number</span>(</span>
-<span id="cb49-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Alpha level used in the power analysis"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb49-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">power =</span> <span class="fu">type_number</span>(</span>
-<span id="cb49-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Desired statistical power (proportion)"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb49-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_size =</span> <span class="fu">type_number</span>(</span>
-<span id="cb49-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Effect size the study was powered for"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb49-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_size_metric =</span> <span class="fu">type_string</span>(</span>
-<span id="cb49-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Effect size metric, e.g., Cohen's d, f, r"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
-<span id="cb49-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="fu">type_integer</span>(</span>
-<span id="cb49-12"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sample size the power analysis recommends"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb49-13"><a href="" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ellmer)</span>
+<span id="cb57-2"><a href="" aria-hidden="true" tabindex="-1"></a>power_spec <span class="ot">&lt;-</span> <span class="fu">type_object</span>(</span>
+<span id="cb57-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">alpha =</span> <span class="fu">type_number</span>(</span>
+<span id="cb57-4"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Alpha level used in the power analysis"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb57-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">power =</span> <span class="fu">type_number</span>(</span>
+<span id="cb57-6"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Desired statistical power (proportion)"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb57-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_size =</span> <span class="fu">type_number</span>(</span>
+<span id="cb57-8"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Effect size the study was powered for"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb57-9"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">effect_size_metric =</span> <span class="fu">type_string</span>(</span>
+<span id="cb57-10"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Effect size metric, e.g., Cohen's d, f, r"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>),</span>
+<span id="cb57-11"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">sample_size =</span> <span class="fu">type_integer</span>(</span>
+<span id="cb57-12"><a href="" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Sample size the power analysis recommends"</span>, <span class="at">required =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb57-13"><a href="" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div>
 </section>
 <section id="extract" class="slide level2">
 <h2>Extract</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb50"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb50-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># needs an API key, e.g. GROQ_API_KEY</span></span>
-<span id="cb50-2"><a href="" aria-hidden="true" tabindex="-1"></a>prompt <span class="ot">&lt;-</span> <span class="fu">paste</span>(</span>
-<span id="cb50-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Extract information about the power analysis"</span>,</span>
-<span id="cb50-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"from this sentence. Leave a field empty if it"</span>,</span>
-<span id="cb50-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"is not reported."</span></span>
-<span id="cb50-6"><a href="" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb50-7"><a href="" aria-hidden="true" tabindex="-1"></a>power_info <span class="ot">&lt;-</span> <span class="fu">llm</span>(<span class="fu">head</span>(method_power, <span class="dv">6</span>), prompt, <span class="at">type =</span> power_spec)</span>
-<span id="cb50-8"><a href="" aria-hidden="true" tabindex="-1"></a>power_info <span class="sc">|&gt;</span> <span class="fu">select</span>(alpha<span class="sc">:</span>sample_size)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb58"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb58-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">llm_use</span>(<span class="cn">TRUE</span>)  <span class="co"># needs an API key, e.g. GROQ_API_KEY</span></span>
+<span id="cb58-2"><a href="" aria-hidden="true" tabindex="-1"></a>prompt <span class="ot">&lt;-</span> <span class="fu">paste</span>(</span>
+<span id="cb58-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"Extract information about the power analysis"</span>,</span>
+<span id="cb58-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"from this sentence. Leave a field empty if it"</span>,</span>
+<span id="cb58-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"is not reported."</span></span>
+<span id="cb58-6"><a href="" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb58-7"><a href="" aria-hidden="true" tabindex="-1"></a>power_info <span class="ot">&lt;-</span> <span class="fu">llm</span>(<span class="fu">head</span>(power_sentences, <span class="dv">6</span>), prompt, <span class="at">type =</span> power_spec)</span>
+<span id="cb58-8"><a href="" aria-hidden="true" tabindex="-1"></a>power_info <span class="sc">|&gt;</span> <span class="fu">select</span>(alpha<span class="sc">:</span>sample_size)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>  alpha power effect_size effect_size_metric sample_size
 1  0.05   0.9       0.225          Cohen's f          30
-2    NA    NA          NA               &lt;NA&gt;          NA
+2    NA    NA          NA               &lt;NA&gt;      401265
 3    NA    NA          NA               &lt;NA&gt;          NA
-4    NA    NA          NA               &lt;NA&gt;          NA
-5    NA   0.8          NA               &lt;NA&gt;         130
+4    NA    NA       1.065                 OR          NA
+5    NA    NA          NA               &lt;NA&gt;          NA
 6    NA    NA          NA               &lt;NA&gt;          NA</code></pre>
 </div>
 </div>
@@ -749,7 +812,7 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="validate" class="slide level2 center">
 <h2>Validate!</h2>
 <div class="fragment fade-up">
-<p>The authors reported “Cohen’s f = 0.20–0.25”. The LLM returned <strong>0.225</strong>: a number the authors never reported.</p>
+<p>The authors reported “Cohen’s f = 0.20–0.25”. The LLM returned <strong>0.225</strong>. This answer is not stable: it varies between runs, and with small variations in the prompt.</p>
 </div>
 <div class="fragment fade-up">
 <div class="left">
@@ -817,10 +880,10 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <p>Each study is described in an <strong>RO-Crate</strong>: a standard, machine-readable description of research data.</p>
 <p>Metacheck writes it from what <code>repo_check</code>, <code>data_check</code> and <code>codebook_check</code> find in the shared files.</p>
 </div><div class="column" style="width:45%;">
-<div class="sourceCode" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">repo_file_metadata</span>(</span>
-<span id="cb52-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"my_repo"</span>,</span>
-<span id="cb52-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_dir =</span> <span class="st">"crate"</span></span>
-<span id="cb52-4"><a href="" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode" id="cb60"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb60-1"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">repo_file_metadata</span>(</span>
+<span id="cb60-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="st">"my_repo"</span>,</span>
+<span id="cb60-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="at">output_dir =</span> <span class="st">"crate"</span></span>
+<span id="cb60-4"><a href="" aria-hidden="true" tabindex="-1"></a>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 </div></div>
 <div class="fragment fade-up">
 <div class="green">
@@ -838,9 +901,9 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>The database is data too</h2>
 <p>The index of all studies is a single JSON file you can load in R:</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="" aria-hidden="true" tabindex="-1"></a>db_url <span class="ot">&lt;-</span> <span class="st">"https://www.scienceverse.org/scienceverse-database"</span></span>
-<span id="cb53-2"><a href="" aria-hidden="true" tabindex="-1"></a>crates <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(<span class="fu">paste0</span>(db_url, <span class="st">"/data/crates.json"</span>))</span>
-<span id="cb53-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(crates)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="" aria-hidden="true" tabindex="-1"></a>db_url <span class="ot">&lt;-</span> <span class="st">"https://www.scienceverse.org/scienceverse-database"</span></span>
+<span id="cb61-2"><a href="" aria-hidden="true" tabindex="-1"></a>crates <span class="ot">&lt;-</span> jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(<span class="fu">paste0</span>(db_url, <span class="st">"/data/crates.json"</span>))</span>
+<span id="cb61-3"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(crates)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 2777</code></pre>
 </div>
@@ -852,13 +915,13 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="are-shared-repositories-documented" class="slide level2">
 <h2>Are shared repositories documented?</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="" aria-hidden="true" tabindex="-1"></a>crates <span class="sc">|&gt;</span></span>
-<span id="cb55-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(src) <span class="sc">|&gt;</span></span>
-<span id="cb55-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">studies =</span> <span class="fu">n</span>(),</span>
-<span id="cb55-4"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">readme =</span> <span class="fu">mean</span>(<span class="sc">!</span><span class="fu">is.na</span>(rm)),</span>
-<span id="cb55-5"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">codebook =</span> <span class="fu">mean</span>(<span class="sc">!</span><span class="fu">is.na</span>(cb))) <span class="sc">|&gt;</span></span>
-<span id="cb55-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(studies)) <span class="sc">|&gt;</span></span>
-<span id="cb55-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="" aria-hidden="true" tabindex="-1"></a>crates <span class="sc">|&gt;</span></span>
+<span id="cb63-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(src) <span class="sc">|&gt;</span></span>
+<span id="cb63-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">studies =</span> <span class="fu">n</span>(),</span>
+<span id="cb63-4"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">readme =</span> <span class="fu">mean</span>(<span class="sc">!</span><span class="fu">is.na</span>(rm)),</span>
+<span id="cb63-5"><a href="" aria-hidden="true" tabindex="-1"></a>            <span class="at">codebook =</span> <span class="fu">mean</span>(<span class="sc">!</span><span class="fu">is.na</span>(cb))) <span class="sc">|&gt;</span></span>
+<span id="cb63-6"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(studies)) <span class="sc">|&gt;</span></span>
+<span id="cb63-7"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">5</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 5 × 4
   src         studies readme codebook
@@ -874,11 +937,11 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="what-analyses-do-researchers-share" class="slide level2">
 <h2>What analyses do researchers share?</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="" aria-hidden="true" tabindex="-1"></a>crates <span class="sc">|&gt;</span></span>
-<span id="cb57-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, mt) <span class="sc">|&gt;</span></span>
-<span id="cb57-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(mt) <span class="sc">|&gt;</span></span>
-<span id="cb57-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(mt, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
-<span id="cb57-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="" aria-hidden="true" tabindex="-1"></a>crates <span class="sc">|&gt;</span></span>
+<span id="cb65-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(id, mt) <span class="sc">|&gt;</span></span>
+<span id="cb65-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">unnest</span>(mt) <span class="sc">|&gt;</span></span>
+<span id="cb65-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">count</span>(mt, <span class="at">sort =</span> <span class="cn">TRUE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb65-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">head</span>(<span class="dv">8</span>)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code># A tibble: 8 × 2
   mt                           n
@@ -898,13 +961,13 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <h2>The same scale in shared data</h2>
 <p>The database recognises <strong>scales</strong> in shared data files. Which studies shared Satisfaction With Life Scale data?</p>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="" aria-hidden="true" tabindex="-1"></a>scales_url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(db_url, <span class="st">"/data/scales/openscales.jsonl.gz"</span>)</span>
-<span id="cb59-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(scales_url, <span class="st">"openscales.jsonl.gz"</span>, <span class="at">mode =</span> <span class="st">"wb"</span>)</span>
-<span id="cb59-3"><a href="" aria-hidden="true" tabindex="-1"></a>scales <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="fu">gzfile</span>(<span class="st">"openscales.jsonl.gz"</span>))</span>
-<span id="cb59-4"><a href="" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb59-5"><a href="" aria-hidden="true" tabindex="-1"></a>swls_name <span class="ot">&lt;-</span> <span class="st">'"name":"Satisfaction With Life Scale"'</span></span>
-<span id="cb59-6"><a href="" aria-hidden="true" tabindex="-1"></a>swls_db <span class="ot">&lt;-</span> scales[<span class="fu">grepl</span>(swls_name, scales, <span class="at">fixed =</span> <span class="cn">TRUE</span>)]</span>
-<span id="cb59-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(swls_db)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb67"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb67-1"><a href="" aria-hidden="true" tabindex="-1"></a>scales_url <span class="ot">&lt;-</span> <span class="fu">paste0</span>(db_url, <span class="st">"/data/scales/openscales.jsonl.gz"</span>)</span>
+<span id="cb67-2"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">download.file</span>(scales_url, <span class="st">"openscales.jsonl.gz"</span>, <span class="at">mode =</span> <span class="st">"wb"</span>)</span>
+<span id="cb67-3"><a href="" aria-hidden="true" tabindex="-1"></a>scales <span class="ot">&lt;-</span> <span class="fu">readLines</span>(<span class="fu">gzfile</span>(<span class="st">"openscales.jsonl.gz"</span>))</span>
+<span id="cb67-4"><a href="" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb67-5"><a href="" aria-hidden="true" tabindex="-1"></a>swls_name <span class="ot">&lt;-</span> <span class="st">'"name":"Satisfaction With Life Scale"'</span></span>
+<span id="cb67-6"><a href="" aria-hidden="true" tabindex="-1"></a>swls_db <span class="ot">&lt;-</span> scales[<span class="fu">grepl</span>(swls_name, scales, <span class="at">fixed =</span> <span class="cn">TRUE</span>)]</span>
+<span id="cb67-7"><a href="" aria-hidden="true" tabindex="-1"></a><span class="fu">length</span>(swls_db)</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>[1] 8</code></pre>
 </div>
@@ -913,11 +976,11 @@ Continuous Theta-Burst Stimulation Demonstrates a Causal Role of Premotor Homunc
 <section id="shared-swls-data-with-its-reliability" class="slide level2">
 <h2>Shared SWLS data, with its reliability</h2>
 <div class="cell">
-<div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls_db <span class="sc">|&gt;</span></span>
-<span id="cb61-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(\(x) jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(x)[<span class="fu">c</span>(<span class="st">"title"</span>, <span class="st">"alpha"</span>)]) <span class="sc">|&gt;</span></span>
-<span id="cb61-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>() <span class="sc">|&gt;</span></span>
-<span id="cb61-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">title =</span> <span class="fu">substr</span>(title, <span class="dv">1</span>, <span class="dv">45</span>)) <span class="sc">|&gt;</span></span>
-<span id="cb61-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
+<div class="sourceCode cell-code" id="cb69"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb69-1"><a href="" aria-hidden="true" tabindex="-1"></a>swls_db <span class="sc">|&gt;</span></span>
+<span id="cb69-2"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">lapply</span>(\(x) jsonlite<span class="sc">::</span><span class="fu">fromJSON</span>(x)[<span class="fu">c</span>(<span class="st">"title"</span>, <span class="st">"alpha"</span>)]) <span class="sc">|&gt;</span></span>
+<span id="cb69-3"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">bind_rows</span>() <span class="sc">|&gt;</span></span>
+<span id="cb69-4"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">title =</span> <span class="fu">substr</span>(title, <span class="dv">1</span>, <span class="dv">45</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb69-5"><a href="" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.data.frame</span>()</span></code><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></pre></div>
 <div class="cell-output cell-output-stdout">
 <pre><code>                                          title alpha
 1 Validating the Big Five Aspect Scales (BFAS)  0.856
