@@ -186,22 +186,23 @@ Other tables: `info`, `bib` (references), `author`, `url`, `figure`, `table`, ..
 ## Read in your own papers
 
 ```r
+my_paper <- read("my_paper.xml")   # publisher XML or JATS
+my_draft <- read("my_draft.docx")  # a Word document
+```
+
+::: {.fragment .fade-up}
+A PDF needs to be converted first:
+
+```r
 convert(file_path = "my_pdfs", save_path = "my_papers")
 my_papers <- read("my_papers")
 ```
+:::
 
 ::: {.fragment .fade-up}
 ::: {.callout .left}
 **Use the most precise source available.** PDF conversion loses information. Prefer publisher XML (PLOS, eLife, Frontiers, ...), a JATS file from Quarto, or a Word document.
 :::
-:::
-
-::: {.fragment .fade-up}
-```r
-plos_link <- "https://journals.plos.org/plosone/article/file?id=10.1371/journal.pone.0359858&type=manuscript"
-download.file(plos_link, "plos.xml", mode = "wb")
-plos <- read("plos.xml")
-```
 :::
 
 # Part 2: Searching papers {background-color="#E3ECDF"}
@@ -242,12 +243,19 @@ The `power` module was validated on 128 Psychological Science papers: 90.6% of t
 
 ## Get a free Groq API key
 
-1. Go to <https://console.groq.com/keys> and sign in.
-2. Click **Create API Key**, and copy the key: you see it only once.
-3. Set it in R, once per R session:
+:::: {.columns}
+::: {.column width="55%"}
+1. Go to [console.groq.com/keys](https://console.groq.com/keys) and sign in.
+2. Click **Create API Key**, and copy the key.
+3. Set it in R:
+:::
+::: {.column width="45%"}
+![](images/groq_api_key.png){fig-alt="Groq dialog showing a newly created API key, with most of the key hidden"}
+:::
+::::
 
 ```r
-Sys.setenv(GROQ_API_KEY = "gsk_...")
+Sys.setenv(GROQ_API_KEY = "gsk_...")  # once per R session
 ```
 
 ::: {.fragment .fade-up}
@@ -397,7 +405,27 @@ search_text(paper, answer$quote, fixed = TRUE,
 ```
 
 ::: {.notes}
-Validating LLM output by hand is quick when you can read the source. Twenty took part, and one further participant dropped out, so 21 were recruited. No match? Then the LLM did not quote the paper word for word. Ask people to try it on a paper from their own corpus.
+Validating LLM output by hand is quick when you can read the source. Twenty took part, and one further participant dropped out, so 21 were recruited. No match? Then the LLM did not quote the paper word for word. Ask people to try it on a paper from their own corpus. LLM use in metacheck is always optional, limited by llm_max_calls(), and can run locally (e.g., with Ollama).
+:::
+
+## Exercise 3 {background-color="#E3ECDF"}
+
+Ask an LLM your own question about **10 papers**:
+
+```r
+llm_max_tokens(4000)  # room for long answers
+texts <- sapply(papers[1:10], \(p)
+  paste(paper_table(p, "text")$text, collapse = " "))
+answers <- llm(texts, "Your question about this paper")
+answers$answer
+```
+
+::: {.fragment .fade-up}
+You can also use a **local model** in Ollama, e.g. `llm_model("ollama/llama3.2")`, or **your university's LLM**.
+:::
+
+::: {.notes}
+Ten full papers take about 40 seconds with Groq. Without llm_max_tokens(4000), some answers come back empty because the model runs out of tokens while reasoning. A university LLM with an OpenAI-compatible endpoint works with llm_model("vllm/<model>") and options(metacheck.llm.vllm.base_url = "<endpoint>/v1").
 :::
 
 # Part 3: Extracting information {background-color="#E3ECDF"}
@@ -429,43 +457,23 @@ ls_tests$expanded[3]
 
 # Part 4: Modules on a corpus {background-color="#E3ECDF"}
 
-## Modules: pre-made checks {.center}
+## Modules: pre-made checks
 
-::: {.module-grid}
-::: {.module-card .fragment}
-<span class="icon">🔓</span>**open_practices**<br>data, code, materials, preregistration
-:::
-::: {.module-card .fragment}
-<span class="icon">⚡</span>**power**<br>power analyses and their details
-:::
-::: {.module-card .fragment}
-<span class="icon">🔢</span>**stat_check**<br>recompute *p*-values
-:::
-::: {.module-card .fragment}
-<span class="icon">🗣️</span>**marginal**<br>"marginally significant"
-:::
-:::
+Metacheck has 28 modules. `module_list()` describes them all.
 
-## Modules: pre-made checks {.center}
+**General:** `open_practices`, `coi_check`, `funding_check`, `ethics_check`, `peer_review`, `all_urls`
 
-::: {.module-grid}
-::: {.module-card .fragment}
-<span class="icon">🚫</span>**ref_retraction**<br>cited retracted papers
-:::
-::: {.module-card .fragment}
-<span class="icon">🔁</span>**ref_replication**<br>cited replicated papers
-:::
-::: {.module-card .fragment}
-<span class="icon">💰</span>**funding_check**<br>funding statements
-:::
-::: {.module-card .fragment}
-<span class="icon">⚖️</span>**coi_check**<br>conflicts of interest
-:::
-:::
+**Method:** `power`, `prereg_check`, `reg_check`
 
-::: {.fragment .fade-up}
+**Results:** `stat_check`, `all_p_values`, `marginal`, `stat_effect_size`, `stat_p_exact`, `stat_p_nonsig`
+
+## Modules: pre-made checks
+
+**Data and code:** `repo_check`, `data_check`, `codebook_check`, `code_check`, `psychds_check`, `reproducibility_check`
+
+**References:** `ref_retraction`, `ref_replication`, `ref_pubpeer`, `ref_miscitation`, `ref_accuracy`, `ref_consistency`, `ref_summary`
+
 The same module checks **your manuscript**, or **a whole literature**: `module_run(papers, "open_practices")`
-:::
 
 ## Do authors share data and code?
 
@@ -513,88 +521,15 @@ module_run(papers, "ref_replication")
 ```
 :::
 
-# Part 5: LLM-assisted extraction {background-color="#E3ECDF"}
-
-## Regex finds, LLMs understand {.top}
-
-> An initial power analysis suggested that a sample size between 30 and 46 observers would achieve the desired effect size (Cohen's f = 0.20-0.25, α = .05, β = 0.90).
-
-::: {.fragment .fade-up}
-Which number is the alpha level? The power? The effect size? A regular expression struggles. A large language model does not.
-:::
-
-::: {.fragment .fade-up}
-::: {.callout .green .left}
-1. `search_text()` finds the relevant sentences: fast, free, transparent
-2. `llm()` extracts structured information from **only those sentences**
-:::
-:::
-
-## Describe what you want
-
-```{r}
-#| label: describe-what-you-want
-library(ellmer)
-power_spec <- type_object(
-  alpha = type_number(
-    "Alpha level used in the power analysis", required = FALSE),
-  power = type_number(
-    "Desired statistical power (proportion)", required = FALSE),
-  effect_size = type_number(
-    "Effect size the study was powered for", required = FALSE),
-  effect_size_metric = type_string(
-    "Effect size metric, e.g., Cohen's d, f, r", required = FALSE),
-  sample_size = type_integer(
-    "Sample size the power analysis recommends", required = FALSE)
-)
-```
-
-## Extract
-
-```{r}
-#| label: llm-extract
-#| eval: !expr has_llm_key
-llm_use(TRUE)  # needs an API key, e.g. GROQ_API_KEY
-prompt <- paste(
-  "Extract information about the power analysis",
-  "from this sentence. Leave a field empty if it",
-  "is not reported."
-)
-power_info <- llm(head(power_sentences, 6), prompt, type = power_spec)
-power_info |> select(alpha:sample_size)
-```
-
-## Validate! {.center}
-
-::: {.fragment .fade-up}
-The authors reported "Cohen's f = 0.20–0.25". The LLM returned **`r power_info$effect_size[1]`**. This answer is not stable: it varies between runs, and with small variations in the prompt.
-:::
-
-::: {.fragment .fade-up}
-::: {.callout .left}
-**Always validate LLM output.** Code a random subset by hand and compute the agreement before you trust the results, or report them.
-:::
-:::
-
-::: {.fragment .fade-up}
-LLM use in metacheck is always **optional**, limited by `llm_max_calls()`, and can run locally (e.g., with Ollama).
-:::
-
-# Part 6: The Scienceverse Database {background-color="#E3ECDF"}
+# Part 5: The Scienceverse Database {background-color="#E3ECDF"}
 
 ## From papers to shared data and code {.top}
 
-::: {.fragment .fade-up}
 Many researchers now share data and code. But once the files are in a repository, they are **surprisingly hard to find again**.
-:::
 
-::: {.fragment .fade-up}
-::: {.incremental}
 - Which studies measured a specific **variable**?
 - Which studies used a specific **R package** or **analysis**?
 - Which studies shared their data **and** cite a specific paper?
-:::
-:::
 
 ## The Scienceverse Database {.center}
 
@@ -648,7 +583,7 @@ Every study has its own page: files, variables with descriptive statistics, what
 :::
 :::
 
-## The database is data too
+## You can search the database
 
 The index of all studies is a single JSON file you can load in R:
 
@@ -715,20 +650,6 @@ swls_db |>
 
 ::: {.notes}
 Because the data are shared, the database computes Cronbach's alpha for every study. Some studies appear twice: they shared the scale in more than one data file.
-:::
-
-# Wrapping up {background-color="#E3ECDF"}
-
-## Imperfect detection is still useful {.center}
-
-::: {.fragment .fade-up}
-The goal is **not** to detect everything perfectly. Like a spelling checker, the goal is to detect enough, accurately enough, to be useful.
-:::
-
-::: {.fragment .fade-up}
-::: {.callout .left}
-For research, that means: search broadly, extract automatically, and **validate by hand** before you draw conclusions.
-:::
 :::
 
 ## Get involved {.center background-color="#E3ECDF"}
