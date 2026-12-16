@@ -652,20 +652,6 @@ swls_db |>
 Because the data are shared, the database computes Cronbach's alpha for every study. Some studies appear twice: they shared the scale in more than one data file.
 :::
 
-# Wrapping up {background-color="#E3ECDF"}
-
-## Imperfect detection is still useful {.center}
-
-::: {.fragment .fade-up}
-The goal is **not** to detect everything perfectly. Like a spelling checker, the goal is to detect enough, accurately enough, to be useful.
-:::
-
-::: {.fragment .fade-up}
-::: {.callout .left}
-For research, that means: search broadly, extract automatically, and **validate by hand** before you draw conclusions.
-:::
-:::
-
 ## Get involved {.center background-color="#E3ECDF"}
 
 :::: {.columns}
