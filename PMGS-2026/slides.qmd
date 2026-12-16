@@ -583,7 +583,7 @@ Every study has its own page: files, variables with descriptive statistics, what
 :::
 :::
 
-## The database is data too
+## You can search the database
 
 The index of all studies is a single JSON file you can load in R:
 
