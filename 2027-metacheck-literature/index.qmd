@@ -28,8 +28,8 @@ Most of what we know about how science is done is buried in the text of papers: 
 We will cover:
 
 1. **Getting papers**: ready-made corpora, your own PDFs, and publisher XML
-2. **Searching papers**: finding the sentences that matter with `search_text()`
-3. **Extracting structured information**: statistical tests, *p*-values and references
+2. **Searching papers**: finding the sentences that matter with `search_text()`, and checking what an LLM tells you about a paper
+3. **Extracting structured information**: statistical tests, read in their context
 4. **Running modules on a corpus** to answer metascientific questions
 5. **LLM-assisted extraction** of information that regular expressions cannot get
 6. **The Scienceverse Database**: searching the data, code and variables researchers shared
@@ -82,6 +82,22 @@ Some functions query online services such as OpenAlex and Crossref. These servic
 email("your@address.org")
 ```
 
+### Get a free Groq API key
+
+Some examples use a large language model (LLM). Metacheck uses [Groq](https://console.groq.com) by default, which has a free plan. To get a key:
+
+1. Go to <https://console.groq.com/keys> and sign in.
+2. Click **Create API Key**, and copy the key: you see it only once.
+3. Set it in R, once per R session:
+
+```{r}
+#| label: groq-key
+#| eval: false
+Sys.setenv(GROQ_API_KEY = "gsk_...")
+```
+
+To set it for good, add `GROQ_API_KEY=gsk_...` to your `.Renviron` file (open it with `usethis::edit_r_environ()`), and restart R. Keep your key private. The text you send is processed by the provider, so only send text you are allowed to share (open-access papers are fine).
+
 ## Getting papers
 
 Metacheck works with **paper objects**: a paper converted into a structured format, with its text split into sentences and sections, its references, figures, tables and metadata. A set of papers is a **paperlist**. There are three ways to get them.
@@ -123,7 +139,16 @@ A single paper is an element of the list. Printing it gives a summary:
 papers[[1]]
 ```
 
-Each paper consists of tables. `paper_table()` combines a table across all papers in a paperlist. For example, the `info` table has the title, DOI and keywords of every paper:
+All text is stored as a table: every sentence of a paper is one row.
+
+```{r}
+#| label: all-text-is-a-table
+sentences <- paper_table(papers[[1]], "text")
+nrow(sentences)
+sentences$text[5]
+```
+
+Each paper consists of more tables. `paper_table()` combines a table across all papers in a paperlist. For example, the `info` table has the title, DOI and keywords of every paper:
 
 ```{r}
 #| label: ready-made-corpora-5
@@ -141,7 +166,7 @@ info <- info |>
 count(info, year)
 ```
 
-### Your own papers
+### Read in your own papers
 
 To read your own papers, `convert()` turns PDFs (or a whole folder of PDFs) into a machine-readable format, and `read()` reads the result:
 
@@ -197,13 +222,13 @@ length(metapsych)
 
 ## Searching papers
 
-The workhorse of metacheck is `search_text()`. It searches all papers for a regular expression and returns one row per matching sentence. It also tells you which paper, section and paragraph the match is in.
+The workhorse of metacheck is `search_text()`. It searches all papers for a regular expression and returns one row per matching sentence. It also tells you which paper and paragraph the match is in.
 
 ```{r}
 #| label: searching-papers
 power_sentences <- search_text(papers, "power analysis")
 nrow(power_sentences)
-power_sentences |> select(paper_id, section_type, text) |> head()
+power_sentences |> select(paper_id, text) |> head()
 ```
 
 ### Regular expressions
@@ -219,18 +244,22 @@ nrow(power_sentences)
 n_distinct(power_sentences$paper_id)
 ```
 
-Not every match is about sample size planning. A "sensitivity analysis" can also be a robustness check. Searching is a first step that narrows down the text you need to read, not the final answer.
+### Some checks deserve dedicated modules
 
-### Where in the paper?
-
-The `section_type` column says in which section a sentence appears (abstract, intro, method, results, discussion, ...). Power analyses for sample size planning belong in the method section:
+Accurately detecting power analyses requires **extensive validation** and **module development**. The `power` module was validated on 128 *Psychological Science* papers: 90.6% of the power statements it flags are real power analyses. With an LLM switched on (see [Get a free Groq API key](#get-a-free-groq-api-key)), it also extracts the details of each power analysis. We run it on three papers that report a power analysis:
 
 ```{r}
-#| label: where-in-the-paper
-count(power_sentences, section_type, sort = TRUE)
-
-method_power <- power_sentences |> filter(section_type == "method")
+#| label: power-module
+#| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
+llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
+power_papers <- papers[unique(power_sentences$paper_id)[1:3]]
+power_res <- module_run(power_papers, "power")
+power_res$table |>
+  select(paper_id, power_type, statistical_test, sample_size,
+         alpha_level, power, effect_size, effect_size_metric)
 ```
+
+One of the three papers mentions a "sensitivity analysis" that is a robustness check, not a power analysis. The module does not report it.
 
 ### What to return
 
@@ -249,7 +278,7 @@ A single sentence is often not enough to understand what was done. `expand_text(
 
 ```{r}
 #| label: adding-context
-expanded <- expand_text(head(method_power, 3), papers, plus = 1, minus = 1)
+expanded <- expand_text(head(power_sentences, 3), papers, plus = 1, minus = 1)
 expanded$expanded
 ```
 
@@ -274,22 +303,21 @@ tsst |>
   pull(title)
 ```
 
-A paper can mention the TSST without using it, for example in the introduction. Studies that use it describe it in the method section, so we read those matches in context:
+A paper can mention the TSST without using it, for example when it discusses earlier work. So we read every match in context:
 
 ```{r}
 #| label: example-screening-for-a-systematic-revie-3
-tsst_method <- tsst |>
-  filter(section_type == "method") |>
+tsst_context <- tsst |>
   expand_text(papers, minus = 1, plus = 1)
 
-tsst_method$expanded[2]
+tsst_context$expanded[2]
 ```
 
 To decide which studies to include, you need to read and code every match. A spreadsheet is the easiest way to do this. We add the title and DOI of each paper, and two empty columns to code whether the study uses the TSST (`include`) and why (`reason`):
 
 ```{r}
 #| label: example-screening-for-a-systematic-revie-4
-screening <- tsst_method |>
+screening <- tsst_context |>
   left_join(select(info, paper_id, title, doi), by = "paper_id") |>
   select(paper_id, title, doi, expanded) |>
   mutate(include = "", reason = "")
@@ -337,6 +365,54 @@ head(sesoi$text)
 ```
 :::
 
+::: {.callout-note icon="false"}
+### Exercise 3
+
+Load the papers of another journal, and search them for information related to **your own research interest** with `search_text()`:
+
+```{r}
+#| label: exercise-3
+#| eval: false
+my_papers <- papers_load("plosone", cache = TRUE)
+search_text(my_papers, "your search term")
+```
+
+Replace `plosone` with one of: `collabra`, `metapsych`, `joc`, `elife`, `frontiers`, `plosmed`, `bmcmed` or `natcomm`. `papers_available()` lists all corpora.
+:::
+
+### Send a whole paper to an LLM
+
+You can also send the full text of a paper to an LLM, and ask a general question about it. We ask for two things: the answer (`n`), and a direct quote of the sentence in the paper that reports it (`quote`). The quote lets us check the answer.
+
+```{r}
+#| label: llm-whole-paper
+#| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
+llm_use(TRUE)  # uses Groq, via GROQ_API_KEY
+library(ellmer)
+paper <- papers[[1]]
+all_text <- paste(paper_table(paper, "text")$text, collapse = " ")
+spec <- type_object(
+  n = type_integer("Number of participants"),
+  quote = type_string("Direct quote of the sentence reporting it")
+)
+answer <- llm(all_text, "How many participants took part?", type = spec)
+answer$n
+```
+
+### Validate: read the quote in its paragraph
+
+Find the quoted sentence in the paper, and read the whole paragraph around it:
+
+```{r}
+#| label: llm-check-quote
+#| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
+answer$quote
+search_text(paper, answer$quote, fixed = TRUE,
+            return = "paragraph")$text
+```
+
+The paragraph shows that 20 people took part, and that *one further* participant dropped out, so 21 were recruited. Validating LLM output by hand is quick when you can read the source. If the search finds nothing, the LLM did not quote the paper word for word. Try it on a paper from your own corpus.
+
 ## Extracting structured information
 
 Some information follows such a fixed format that metacheck can extract it into a table directly.
@@ -355,81 +431,39 @@ tests |>
   head()
 ```
 
-Which tests do psychologists report most?
+### Which tests are about life satisfaction?
+
+A paper reports many tests. To know which ones are about the variable you are interested in, read each test in its context. Here we take the papers that used the Satisfaction With Life Scale, extract their tests, and add the sentence before each test:
 
 ```{r}
-#| label: statistical-tests-2
-count(tests, test_type, sort = TRUE)
-```
+#| label: tests-in-context
+swls_papers <- papers[unique(swls$paper_id)]
+swls_tests <- stats(swls_papers) |>
+  expand_text(swls_papers, minus = 1, plus = 0)
 
-How often is the reported *p*-value inconsistent with the test statistic, and how often does that change the conclusion?
-
-```{r}
-#| label: statistical-tests-3
-tests |> summarise(
-  n_tests = n(),
-  inconsistent = mean(error, na.rm = TRUE),
-  decision_error = mean(decision_error, na.rm = TRUE)
-)
-```
-
-### *p*-values
-
-The `all_p_values` module finds every *p*-value, also outside of a full test report:
-
-```{r}
-#| label: p-values
-p_res <- module_run(papers, "all_p_values")
-p_res
-```
-
-All modules return a table with one row per finding. Here we plot the distribution of exactly reported *p*-values below .10:
-
-```{r}
-#| label: p-values-2
-p_res$table |>
-  filter(p_comp == "=", p_value < .10) |>
-  ggplot(aes(p_value)) +
-  geom_histogram(binwidth = .0025, boundary = 0) +
-  geom_vline(xintercept = .05, linetype = "dashed") +
-  labs(x = "Reported p-value", y = "Count")
-```
-
-### References
-
-The `bib` table has the reference list of every paper. Which works do these papers cite most?
-
-```{r}
-#| label: references
-refs <- paper_table(papers, "bib")
-nrow(refs)
-
-refs |>
-  filter(!is.na(doi), doi != "") |>
-  count(doi, title, sort = TRUE) |>
-  head(10)
+ls_tests <- swls_tests |>
+  filter(grepl("life satisfaction", expanded, ignore.case = TRUE))
+nrow(ls_tests)
+ls_tests$expanded
 ```
 
 ::: {.callout-note icon="false"}
-### Exercise 3
+### Exercise 4
 
 a. Which paper in the first 50 reports the most statistical tests?
-b. What proportion of the exactly reported *p*-values lies between .04 and .05? Compare it with the proportion between .03 and .04.
+b. Which tests in the SWLS papers are about *relationship* satisfaction?
 :::
 
 ::: {.callout-tip collapse="true"}
-### Solution 3
+### Solution 4
 
 ```{r}
-#| label: solution-3
+#| label: solution-4-tests
 count(tests, paper_id, sort = TRUE) |> head(1)
 
-p_res$table |>
-  filter(p_comp == "=") |>
-  summarise(
-    p_04_05 = mean(p_value > .04 & p_value <= .05),
-    p_03_04 = mean(p_value > .03 & p_value <= .04)
-  )
+swls_tests |>
+  filter(grepl("relationship satisfaction", expanded, ignore.case = TRUE)) |>
+  pull(raw)
 ```
 :::
 
@@ -500,14 +534,14 @@ replicated
 ```
 
 ::: {.callout-note icon="false"}
-### Exercise 4
+### Exercise 5
 
 a. Run the `marginal` module on `papers`. How many papers describe a result as "marginally significant"?
 b. Run `open_practices` on the `metapsych` corpus. Do *Meta-Psychology* authors share data more often than *Psychological Science* authors?
 :::
 
 ::: {.callout-tip collapse="true"}
-### Solution 4
+### Solution 5
 
 ```{r}
 #| label: solution-4
@@ -528,9 +562,7 @@ The most reliable way to use an LLM is to combine it with a search:
 1. Use `search_text()` to find the relevant sentences. This is fast, free and transparent.
 2. Send *only those sentences* to the LLM, and ask for structured output.
 
-::: {.callout-important}
-To use an LLM you need an API key from a provider. Metacheck uses [Groq](https://console.groq.com) by default, which has a free tier. Save your key as the environment variable `GROQ_API_KEY`, for example with `usethis::edit_r_environ()`. The text you send is processed by the provider. Only send text you are allowed to share (open-access papers are fine).
-:::
+This needs a Groq API key: see [Get a free Groq API key](#get-a-free-groq-api-key).
 
 ```{r}
 #| label: llm-assisted-extraction
@@ -552,13 +584,13 @@ power_spec <- ellmer::type_object(
 )
 ```
 
-Now we send the power analysis sentences from the method sections to the LLM (here the first 10):
+Now we send the power analysis sentences we found to the LLM (here the first 10):
 
 ```{r}
 #| label: llm-assisted-extraction-3
 #| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
 power_info <- llm(
-  head(method_power, 10),
+  head(power_sentences, 10),
   system_prompt = "Extract information about the power analysis from this sentence. Leave a field empty if it is not reported.",
   type = power_spec
 )
@@ -567,32 +599,23 @@ power_info |>
   select(text, alpha, power, effect_size, effect_size_metric, sample_size)
 ```
 
-Check the output against the text! For a range such as "f = 0.20–0.25", the model may return the midpoint (0.225), which is not what the authors reported. **LLM output needs validation**, for example by coding a random subset by hand and computing the agreement.
+Check the output against the text! The authors of the first sentence reported "Cohen's f = 0.20–0.25". The LLM returned **`r if (exists("power_info")) power_info$effect_size[1] else "a number"`**. This answer is not stable: it varies between runs, and with small variations in the prompt. **LLM output needs validation**, for example by coding a random subset by hand and computing the agreement.
 
-The `power` module does all of this in one step. It finds power analyses with regular expressions and, if LLMs are enabled, extracts their details. To prevent unexpected costs, metacheck limits the number of LLM calls per run. Increase the limit with `llm_max_calls()` if you need more:
-
-```{r}
-#| label: llm-assisted-extraction-4
-#| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
-llm_max_calls(50)
-pa_llm <- module_run(papers[1:30], "power")
-pa_llm$table |> select(-text, -formatted) |> head()
-```
+The `power` module, which we used in [Some checks deserve dedicated modules](#some-checks-deserve-dedicated-modules), does all of this in one step. To prevent unexpected costs, metacheck limits the number of LLM calls per run. Increase the limit with `llm_max_calls()` if you need more.
 
 ::: {.callout-note icon="false"}
-### Exercise 5
+### Exercise 6
 
-Use `search_text()` to find sentences about **participant exclusions** in the method sections. Then use `llm()` to extract, for each sentence, the number of excluded participants and the reason for exclusion.
+Use `search_text()` to find sentences about **participant exclusions**. Then use `llm()` to extract, for each sentence, the number of excluded participants and the reason for exclusion.
 :::
 
 ::: {.callout-tip collapse="true"}
-### Solution 5
+### Solution 6
 
 ```{r}
 #| label: solution-5
 #| eval: !expr nzchar(Sys.getenv("GROQ_API_KEY"))
-exclusions <- search_text(papers, "exclu(ded|sion)") |>
-  filter(section_type == "method")
+exclusions <- search_text(papers, "exclu(ded|sion)")
 
 exclusion_spec <- ellmer::type_object(
   n_excluded = ellmer::type_integer("Number of excluded participants", required = FALSE),
@@ -612,7 +635,7 @@ llm(
 
 So far we extracted information from the **text** of papers. But many researchers now also share their **data and code**. Once these files are in a repository, they are surprisingly hard to find again. Which studies measured a specific variable? Which studies used a specific R package? Which studies shared their data *and* cite a specific paper?
 
-The [Scienceverse Database](https://www.scienceverse.org/scienceverse-database/) makes this possible. It describes the files, variables, code and references of thousands of studies:
+The [Scienceverse Database](https://www.scienceverse.org/scienceverse-database/) makes this possible. It is a very recent demo, and a **proof of principle**. It describes the files, variables, code and references of thousands of studies:
 
 ```{r}
 #| label: the-scienceverse-database
@@ -724,14 +747,14 @@ swls_db |>
 Some studies appear more than once, because they shared the scale in more than one data file. Together with the text search, this tells you which studies measured the SWLS, and which of them also shared the data, for example to reuse in a meta-analysis.
 
 ::: {.callout-note icon="false"}
-### Exercise 6
+### Exercise 7
 
 a. Which R packages are loaded most often in code shared with PsyArXiv preprints? And with medRxiv preprints?
 b. On the website, search the **Variables** tab for a measure you use in your own research. How many studies measured it?
 :::
 
 ::: {.callout-tip collapse="true"}
-### Solution 6
+### Solution 7
 
 ```{r}
 #| label: solution-6
